@@ -11,6 +11,7 @@ import {
 } from "@/shared/components/ui/card";
 import { FieldDescription } from "@/shared/components/ui/field";
 import { Separator } from "@/shared/components/ui/separator";
+import { ZitadelSignInButton } from "@/features/auth/components/ZitadelSignInButton";
 
 export const Route = createFileRoute("/_auth-layout/sign-in")({
   validateSearch: type({ redirect: "string?" }),
@@ -28,14 +29,23 @@ function RouteComponent() {
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <SignInForm />
-        {import.meta.env.VITE_GOOGLE_CLIENT_ID ? (
+        {import.meta.env.VITE_GOOGLE_CLIENT_ID ||
+          import.meta.env.VITE_ZITADEL_CLIENT_ID ? (
           <>
             <div className="relative flex items-center gap-2 py-1">
               <Separator className="flex-1" />
               <span className="text-muted-foreground text-xs">or</span>
               <Separator className="flex-1" />
             </div>
-            <GoogleSignInButton redirectTo={redirect ?? "/admin"} />
+            <div className="space-y-2">
+              {import.meta.env.VITE_GOOGLE_CLIENT_ID ? (
+                <GoogleSignInButton redirectTo={redirect ?? "/admin"} />
+              ) : null}
+
+              {import.meta.env.VITE_ZITADEL_CLIENT_ID ? (
+                <ZitadelSignInButton />
+              ) : null}
+            </div>
           </>
         ) : null}
         <FieldDescription className="text-center">

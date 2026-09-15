@@ -10,5 +10,6 @@ authRoutes.post("/register", registerController);
 authRoutes.post("/login", loginController);
 authRoutes.post("/refresh", refreshController);
 authRoutes.post("/google", googleSignInController);
+// authRoutes.get("/zitadel/auth-url", getZitadelAuthUrl)
 
 export { authRoutes };

@@ -1,6 +1,10 @@
 import { Context } from "hono";
 import { setCookie } from "hono/cookie";
-import { cookieOptions } from "@/lib/cookie";
+import {
+  ACCESS_TOKEN_COOKIE,
+  cookieOptions,
+  REFRESH_TOKEN_COOKIE,
+} from "@/lib/cookie";
 import { signInSchema } from "../schemas/signInSchema";
 import { login } from "../services/login";
 import { validateData } from "@/lib/validateData";
@@ -11,8 +15,8 @@ export const loginController = async (c: Context) => {
 
   const result = await login(validated);
 
-  setCookie(c, 'access_token', result.accessToken, cookieOptions)
-  setCookie(c, 'refresh_token', result.refreshToken, cookieOptions)
+  setCookie(c, ACCESS_TOKEN_COOKIE, result.accessToken, cookieOptions)
+  setCookie(c, REFRESH_TOKEN_COOKIE, result.refreshToken, cookieOptions)
 
   return c.json({ data: result.user });
 }

@@ -1,20 +1,24 @@
 import { Context } from "hono";
 import { AppError, ERROR_TYPES } from "@/lib/error";
 import { getCookie, setCookie } from "hono/cookie";
-import { cookieOptions } from "@/lib/cookie";
+import {
+  ACCESS_TOKEN_COOKIE,
+  cookieOptions,
+  REFRESH_TOKEN_COOKIE,
+} from "@/lib/cookie";
 import { refresh } from "../services/refresh";
 
 export const refreshController = async (c: Context) => {
-  const cookies = getCookie(c)
+  const refreshToken = getCookie(c, REFRESH_TOKEN_COOKIE)
 
-  if (!cookies.refresh_token) {
+  if (!refreshToken) {
     throw new AppError(ERROR_TYPES.VALIDATION_ERROR, "Refresh token is required", 400)
   }
 
-  const tokens = await refresh(cookies.refresh_token);
+  const tokens = await refresh(refreshToken);
 
-  setCookie(c, 'access_token', tokens.accessToken, cookieOptions)
-  setCookie(c, 'refresh_token', tokens.refreshToken, cookieOptions)
+  setCookie(c, ACCESS_TOKEN_COOKIE, tokens.accessToken, cookieOptions)
+  setCookie(c, REFRESH_TOKEN_COOKIE, tokens.refreshToken, cookieOptions)
 
   return c.json({ data: null })
 }

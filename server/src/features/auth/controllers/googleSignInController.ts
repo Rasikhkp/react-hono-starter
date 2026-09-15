@@ -1,6 +1,10 @@
 import type { Context } from "hono";
 import { setCookie } from "hono/cookie";
-import { cookieOptions } from "@/lib/cookie";
+import {
+  ACCESS_TOKEN_COOKIE,
+  cookieOptions,
+  REFRESH_TOKEN_COOKIE,
+} from "@/lib/cookie";
 import { validateData } from "@/lib/validateData";
 import { googleSignInSchema } from "../schemas/googleSignInSchema";
 import { signInWithGoogle } from "../services/googleSignIn";
@@ -11,8 +15,8 @@ export const googleSignInController = async (c: Context) => {
 
   const result = await signInWithGoogle(validated.code);
 
-  setCookie(c, "access_token", result.accessToken, cookieOptions);
-  setCookie(c, "refresh_token", result.refreshToken, cookieOptions);
+  setCookie(c, ACCESS_TOKEN_COOKIE, result.accessToken, cookieOptions);
+  setCookie(c, REFRESH_TOKEN_COOKIE, result.refreshToken, cookieOptions);
 
   return c.json({ data: result.user });
 };

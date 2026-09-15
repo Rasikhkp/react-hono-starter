@@ -67,6 +67,6 @@ app.onError((err, c) => {
 });
 
 export default {
-  port: 4000,
+  port: env.PORT,
   fetch: app.fetch,
 };
