@@ -68,7 +68,7 @@ export const userColumns: ColumnDef<User>[] = [
   },
 
   {
-    id: "user",
+    id: "name",
     accessorKey: "name",
     header: "User",
     size: 280,
@@ -139,14 +139,14 @@ export const userColumns: ColumnDef<User>[] = [
   },
 
   {
-    id: "status",
+    id: "isActive",
     accessorKey: "isActive",
     header: "Status",
     size: 120,
     enableSorting: false,
 
-    filterFn: (row, columnId, filterValue: boolean[]) => {
-      return filterValue.includes(row.getValue(columnId));
+    filterFn: (row, columnId, filterValue: unknown[]) => {
+      return filterValue.map(String).includes(String(row.getValue(columnId)));
     },
 
     cell: ({ row }) => {
@@ -175,14 +175,14 @@ export const userColumns: ColumnDef<User>[] = [
   },
 
   {
-    id: "verification",
+    id: "isEmailVerified",
     accessorKey: "isEmailVerified",
     header: "Verification",
     size: 140,
     enableSorting: false,
 
-    filterFn: (row, columnId, filterValue: boolean[]) => {
-      return filterValue.includes(row.getValue(columnId));
+    filterFn: (row, columnId, filterValue: unknown[]) => {
+      return filterValue.map(String).includes(String(row.getValue(columnId)));
     },
 
     cell: ({ getValue }) => {
@@ -228,6 +228,7 @@ export const userColumns: ColumnDef<User>[] = [
     id: "actions",
     header: "",
     size: 48,
+    enableSorting: false,
 
     cell: ({ row }) => (
       <div className="flex justify-end">

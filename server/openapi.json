@@ -188,11 +188,48 @@
     "/api/users": {
       "get": {
         "tags": ["Users"],
-        "summary": "List all users",
-        "description": "Returns all users with their assigned roles.",
+        "summary": "List users",
+        "description": "Returns a paginated list of users with their assigned roles.",
         "security": [{ "cookieAuth": [] }],
+        "parameters": [
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100 } },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["name", "email", "createdAt"] } },
+          { "name": "order", "in": "query", "schema": { "type": "string", "enum": ["asc", "desc"] } },
+          { "name": "isActive", "in": "query", "schema": { "type": "string", "enum": ["0", "1"] } },
+          { "name": "isEmailVerified", "in": "query", "schema": { "type": "string", "enum": ["0", "1"] } },
+          { "name": "roles", "in": "query", "description": "Comma-separated role IDs", "schema": { "type": "string" } },
+          { "name": "createdAt", "in": "query", "description": "Inclusive ISO timestamp range: start,end", "schema": { "type": "string" } }
+        ],
         "responses": {
-          "200": { "description": "List of users", "content": { "application/json": { "schema": { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/User" } } } } } } }
+          "200": {
+            "description": "Paginated list of users",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "data": { "type": "array", "items": { "$ref": "#/components/schemas/User" } },
+                        "pagination": {
+                          "type": "object",
+                          "properties": {
+                            "page": { "type": "integer" },
+                            "pageSize": { "type": "integer" },
+                            "total": { "type": "integer" },
+                            "totalPages": { "type": "integer" }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "post": {
@@ -222,6 +259,43 @@
           "200": { "description": "User created" },
           "400": { "description": "Validation error" },
           "409": { "description": "Email already exists" }
+        }
+      }
+    },
+    "/api/users/filters": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "List user filter options",
+        "description": "Returns the roles available for filtering the users table.",
+        "security": [{ "cookieAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "User filter options",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "roles": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": { "type": "string" },
+                              "name": { "type": "string" }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },

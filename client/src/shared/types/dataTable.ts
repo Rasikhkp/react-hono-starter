@@ -1,5 +1,6 @@
 import type {
   ColumnFiltersState,
+  ColumnVisibilityState,
   PaginationState,
   ReactTable,
   RowData,
@@ -14,7 +15,12 @@ export type ColumnDef<TData extends RowData> = TanstackColumnDef<
 >;
 export type Table<TData extends RowData> = ReactTable<AppTableFeatures, TData>;
 
-export type { ColumnFiltersState, PaginationState, SortingState };
+export type {
+  ColumnFiltersState,
+  ColumnVisibilityState,
+  PaginationState,
+  SortingState,
+};
 
 export type DataTableProps<TData extends RowData> = {
   data: TData[];
@@ -71,10 +77,26 @@ export type RadioFilterableColumn = FilterableColumnBase & {
   options: FilterOption[];
 };
 
+export type SearchMultiSelectFilterableColumn = FilterableColumnBase & {
+  type: "multi-search";
+  options: FilterOption[];
+};
+
+export type DateRangeFilterableColumn = FilterableColumnBase & {
+  type: "date-range";
+};
+
+export type NumberRangeFilterableColumn = FilterableColumnBase & {
+  type: "number-range";
+};
+
 export type FilterableColumn =
   | SelectFilterableColumn
   | CheckboxFilterableColumn
-  | RadioFilterableColumn;
+  | RadioFilterableColumn
+  | SearchMultiSelectFilterableColumn
+  | DateRangeFilterableColumn
+  | NumberRangeFilterableColumn;
 
 export type PaginatedResponse<T> = {
   data: T[];
@@ -96,11 +118,12 @@ export type UseServerTableOptions<TData extends RowData> = {
     sorting: SortingState;
     globalFilter: string;
     columnFilters?: ColumnFiltersState;
+    columnVisibility?: ColumnVisibilityState;
   };
   onPaginationChange: (updater: unknown) => void;
   onSortingChange: (updater: unknown) => void;
   onGlobalFilterChange: (updater: unknown) => void;
-  onColumnFiltersChange?: (updater: unknown) => void;
+  onColumnFiltersChange: (updater: unknown) => void;
 };
 
 export type ServerDataTableProps<TData extends RowData> = {
@@ -114,7 +137,7 @@ export type ServerDataTableProps<TData extends RowData> = {
   onPaginationChange: UseServerTableOptions<TData>["onPaginationChange"];
   onSortingChange: UseServerTableOptions<TData>["onSortingChange"];
   onGlobalFilterChange: UseServerTableOptions<TData>["onGlobalFilterChange"];
-  onColumnFiltersChange?: UseServerTableOptions<TData>["onColumnFiltersChange"];
+  onColumnFiltersChange: UseServerTableOptions<TData>["onColumnFiltersChange"];
   searchPlaceholder?: string;
   filterableColumns?: FilterableColumn[];
   sortableColumns?: SortableColumn[];

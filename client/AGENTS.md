@@ -138,7 +138,8 @@ Two modes available: **client-side** (default) and **server-side** (opt-in via `
 - Use `DataTable` from `@/shared/components/data-table/DataTable`.
 - State (sorting, filtering, pagination, search) is managed locally via `useDataTable` hook.
 - All data is fetched upfront as a single array.
-- Supports: column-click sorting (asc/desc toggle), sort dropdown presets, filter dialog (select/checkbox/radio), debounced search, bulk delete, export, top & bottom pagination, skeleton loading.
+- Supports: column-click sorting (asc/desc toggle), sort dropdown presets, filter popover (select/checkbox/radio/multi-search/date-range/number-range), debounced search, bulk delete, export, top & bottom pagination, skeleton loading.
+- Date-range, number-range, and multi-search filters are designed for server-side tables. Client-side tables need an explicit column `filterFn` for those types.
 
 ```tsx
 import { DataTable } from "@/shared/components/data-table/DataTable";
@@ -159,33 +160,36 @@ import { DataTable } from "@/shared/components/data-table/DataTable";
 
 - State lives in **URL search params** (source of truth).
 - Use `ServerDataTable` from `@/shared/components/data-table/ServerDataTable`.
-- Use `useServerTable` hook (used internally by `ServerDataTable`).
-- Requires `manualPagination`, `manualSorting`, `manualFiltering` on the server.
+- Use `useServerTable` hook (used internally by `ServerDataTable`). It sets
+  `manualPagination`, `manualSorting`, `manualFiltering`, and a no-op `manual`
+  filter function so v9 resolves filter values cleanly.
+- Per-slice `on[State]Change` callbacks are required for controlled state in
+  TanStack Table v9.
 - Route pattern:
   ```tsx
+  const FILTER_KEYS = ["status", "createdAt"];
+
   const Route = createFileRoute("/admin/my-feature")({
-    validateSearch: (input): MySearch => ({
-      page: Number(input.page) || 1,
-      pageSize: Number(input.pageSize) || 10,
-      sort: input.sort as string | undefined,
-      order: input.order as "asc" | "desc" | undefined,
-      search: input.search as string | undefined,
-      // feature-specific filter keys...
-    }),
+    validateSearch: parseTableSearch,
     component: RouteComponent,
   });
 
   function RouteComponent() {
     const search = Route.useSearch();
     const navigate = Route.useNavigate();
+    const tableHandlers = useServerTableSearch(search, navigate);
+    const columnFilters = parseColumnFilters(search, FILTER_KEYS);
 
     const query = useQuery({
       queryKey: ["my-feature", search],
-      queryFn: () => api.get("my-feature", { searchParams: search }).json<PaginatedResponse<MyType>>(),
+      queryFn: () => api
+        .get("my-feature", {
+          credentials: "include",
+          searchParams: toApiSearch(search, ["createdAt"]),
+        })
+        .json<{ data: PaginatedResponse<MyType> | null }>(),
+      placeholderData: keepPreviousData,
     });
-
-    const columnFilters: ColumnFiltersState = [];
-    // build from search params...
 
     return (
       <ServerDataTable
@@ -201,28 +205,26 @@ import { DataTable } from "@/shared/components/data-table/DataTable";
           globalFilter: search.search ?? "",
           columnFilters,
         }}
-        onPaginationChange={(updater) => {
-          const next = typeof updater === "function" ? updater(...) : updater;
-          navigate({ search: { ...search, page: next.pageIndex + 1, pageSize: next.pageSize } });
-        }}
-        onSortingChange={(updater) => {
-          const next = typeof updater === "function" ? updater(...) : updater;
-          navigate({ search: { ...search, sort: next[0]?.id, order: next[0]?.desc ? "desc" : "asc", page: 1 } });
-        }}
-        onGlobalFilterChange={(updater) => {
-          const next = typeof updater === "function" ? updater(search.search ?? "") : updater;
-          navigate({ search: { ...search, search: next || undefined, page: 1 } });
-        }}
-        onColumnFiltersChange={(updater) => { /* convert ColumnFiltersState → URL params */ }}
+        onPaginationChange={tableHandlers.onPaginationChange}
+        onSortingChange={tableHandlers.onSortingChange}
+        onGlobalFilterChange={tableHandlers.onGlobalFilterChange}
+        onColumnFiltersChange={(updater) =>
+          tableHandlers.onColumnFiltersChange(updater, FILTER_KEYS)
+        }
         sortableColumns={...}
         filterableColumns={...}
       />
     );
   }
   ```
+- `parseTableSearch` / `parseColumnFilters` / `withoutPagination` live in
+  `@/shared/lib/serverSearch`; `toApiSearch` lives in
+  `@/shared/lib/apiDateFilters`.
 - Server returns `PaginatedResponse<T>`: `{ data: T[], pagination: { page, pageSize, total, totalPages } }`.
 - Use `buildListQuery` from `server/src/lib/listQuery.ts` on the server for paginated queries.
-- See `routes/admin/demo-server-table.tsx` for a complete working example with mock data.
+- Parse query params with `parseListQuery` from `server/src/lib/parseListQuery.ts`.
+- See `routes/admin/demo-server-table.tsx` and `routes/admin/users.tsx` for
+  complete working examples.
 
 ### Column definitions
 
@@ -234,7 +236,8 @@ import { DataTable } from "@/shared/components/data-table/DataTable";
 ### Filterable & sortable columns
 
 - `sortableColumns: SortableColumn[]` — predefined sort presets shown in a dropdown.
-- `filterableColumns: FilterableColumn[]` — column filters shown in the filter dialog. Supports `"select"`, `"checkbox"`, `"radio"` types, with `multiple: true/false`.
+- `filterableColumns: FilterableColumn[]` — column filters shown in the filter popover. Supports `"select"`, `"checkbox"`, `"radio"`, `"multi-search"`, `"date-range"`, and `"number-range"` types, with `multiple: true/false`.
+- Filterable column `id` values must match the table column ids.
 
 ## New feature checklist
 

@@ -20,6 +20,7 @@ export function useServerTable<TData extends RowData>({
     features: tableFeatureSet,
     data,
     columns,
+    defaultColumn: { filterFn: "manual" },
     pageCount,
     rowCount: totalRowCount,
     enableRowSelection: true,
@@ -37,16 +38,15 @@ export function useServerTable<TData extends RowData>({
     onGlobalFilterChange: (updater) => {
       onGlobalFilterChange(updater);
     },
-    onColumnFiltersChange: onColumnFiltersChange
-      ? (updater) => {
-          onColumnFiltersChange(updater);
-        }
-      : undefined,
+    onColumnFiltersChange: (updater) => {
+      onColumnFiltersChange(updater);
+    },
     state: {
       pagination: state.pagination,
       sorting: state.sorting,
       globalFilter: state.globalFilter,
       columnFilters: state.columnFilters,
+      columnVisibility: state.columnVisibility,
       rowSelection,
     },
   });

@@ -1,9 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { ServerDataTable } from "@/shared/components/data-table/ServerDataTable";
+import { useServerTableSearch } from "@/shared/hooks/useServerTableSearch";
+import {
+  parseColumnFilters,
+  parseTableSearch,
+  type TableSearchSchema,
+} from "@/shared/lib/serverSearch";
 import type {
   ColumnDef,
-  ColumnFiltersState,
   FilterableColumn,
   PaginatedResponse,
   SortableColumn,
@@ -16,16 +21,6 @@ type DemoItem = {
   status: string;
   price: number;
   createdAt: string;
-};
-
-type DemoSchema = {
-  search?: string;
-  page: number;
-  pageSize: number;
-  sort?: string;
-  order?: "asc" | "desc";
-  category?: string;
-  status?: string;
 };
 
 const mockData: DemoItem[] = [
@@ -460,9 +455,23 @@ const filterableDemoColumns: FilterableColumn[] = [
     multiple: true,
     options: statuses.map((s) => ({ label: s, value: s })),
   },
+  {
+    id: "createdAt",
+    label: "Created",
+    type: "date-range",
+    multiple: false,
+  },
+  {
+    id: "price",
+    label: "Price",
+    type: "number-range",
+    multiple: false,
+  },
 ];
 
-function simulateSearch(params: DemoSchema): PaginatedResponse<DemoItem> {
+function simulateSearch(
+  params: TableSearchSchema,
+): PaginatedResponse<DemoItem> {
   let filtered = [...mockData];
 
   // Search filter
@@ -478,8 +487,29 @@ function simulateSearch(params: DemoSchema): PaginatedResponse<DemoItem> {
 
   // Status filter
   if (params.status) {
-    const statusList = params.status.split(",");
+    const statusList = String(params.status).split(",");
     filtered = filtered.filter((d) => statusList.includes(d.status));
+  }
+
+  // Created date range
+  if (params.createdAt) {
+    const [from, to] = String(params.createdAt).split(",");
+    filtered = filtered.filter(
+      (d) => (!from || d.createdAt >= from) && (!to || d.createdAt <= to),
+    );
+  }
+
+  // Price range
+  if (params.price) {
+    const [rawMin, rawMax] = String(params.price).split(",");
+    const min = rawMin ? Number(rawMin) : undefined;
+    const max = rawMax ? Number(rawMax) : undefined;
+
+    filtered = filtered.filter(
+      (d) =>
+        (min === undefined || d.price >= min) &&
+        (max === undefined || d.price <= max),
+    );
   }
 
   // Sort
@@ -518,22 +548,18 @@ function simulateSearch(params: DemoSchema): PaginatedResponse<DemoItem> {
   };
 }
 
+const FILTER_KEYS = ["category", "status", "createdAt", "price"];
+
 export const Route = createFileRoute("/admin/demo-server-table")({
-  validateSearch: (input: Record<string, unknown>): DemoSchema => ({
-    search: (input.search as string) || undefined,
-    page: Math.max(1, Number(input.page) || 1),
-    pageSize: Math.min(50, Math.max(1, Number(input.pageSize) || 10)),
-    sort: (input.sort as string) || undefined,
-    order: (input.order as "asc" | "desc") || undefined,
-    category: (input.category as string) || undefined,
-    status: (input.status as string) || undefined,
-  }),
+  validateSearch: parseTableSearch,
   component: RouteComponent,
 });
 
 function RouteComponent() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
+  const tableHandlers = useServerTableSearch(search, navigate);
+  const columnFilters = parseColumnFilters(search, FILTER_KEYS);
 
   const query = useQuery({
     queryKey: ["demo-items", search],
@@ -544,14 +570,6 @@ function RouteComponent() {
   });
 
   const result = query.data;
-
-  const columnFilters: ColumnFiltersState = [];
-  if (search.category) {
-    columnFilters.push({ id: "category", value: search.category });
-  }
-  if (search.status) {
-    columnFilters.push({ id: "status", value: search.status });
-  }
 
   return (
     <div className="max-w-5xl mx-auto">
@@ -581,69 +599,12 @@ function RouteComponent() {
           globalFilter: search.search ?? "",
           columnFilters,
         }}
-        onPaginationChange={(updater) => {
-          const next =
-            typeof updater === "function"
-              ? updater({
-                  pageIndex: search.page - 1,
-                  pageSize: search.pageSize,
-                })
-              : updater;
-          navigate({
-            search: {
-              ...search,
-              page: next.pageIndex + 1,
-              pageSize: next.pageSize,
-            },
-          });
-        }}
-        onSortingChange={(updater) => {
-          const next =
-            typeof updater === "function"
-              ? updater(
-                  search.sort
-                    ? [{ id: search.sort, desc: search.order === "desc" }]
-                    : [],
-                )
-              : updater;
-          navigate({
-            search: {
-              ...search,
-              sort: next[0]?.id,
-              order: next[0]?.desc ? "desc" : "asc",
-              page: 1,
-            },
-          });
-        }}
-        onGlobalFilterChange={(updater) => {
-          const next =
-            typeof updater === "function"
-              ? updater(search.search ?? "")
-              : updater;
-          navigate({
-            search: { ...search, search: next || undefined, page: 1 },
-          });
-        }}
-        onColumnFiltersChange={(updater) => {
-          const next =
-            typeof updater === "function" ? updater(columnFilters) : updater;
-
-          const filters: Record<string, string | undefined> = {};
-          for (const f of next) {
-            if (Array.isArray(f.value) && f.value.length > 0) {
-              filters[f.id] = f.value.join(",");
-            } else if (
-              !Array.isArray(f.value) &&
-              f.value !== undefined &&
-              f.value !== null &&
-              f.value !== ""
-            ) {
-              filters[f.id] = String(f.value);
-            }
-          }
-
-          navigate({ search: { ...search, ...filters, page: 1 } });
-        }}
+        onPaginationChange={tableHandlers.onPaginationChange}
+        onSortingChange={tableHandlers.onSortingChange}
+        onGlobalFilterChange={tableHandlers.onGlobalFilterChange}
+        onColumnFiltersChange={(updater) =>
+          tableHandlers.onColumnFiltersChange(updater, FILTER_KEYS)
+        }
         searchPlaceholder="Search products..."
         sortableColumns={sortableDemoColumns}
         filterableColumns={filterableDemoColumns}

@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { authorize } from "../../middlewares/authorizeMiddleware";
+import { getUserFilterOptionsController } from "./controllers/getUserFilterOptionsController";
 import { getUsersController } from "./controllers/getUsersController";
 import { createUserController } from "./controllers/createUserController";
 import { editUserController } from "./controllers/editUserController";
@@ -14,6 +15,11 @@ userRoutes.get("/me", getMeController);
 userRoutes.patch("/me", updateProfileController);
 
 userRoutes.get("/users", authorize("users:read"), getUsersController);
+userRoutes.get(
+  "/users/filters",
+  authorize("users:read"),
+  getUserFilterOptionsController,
+);
 userRoutes.post("/users", authorize("users:create"), createUserController);
 userRoutes.put("/users/:id", authorize("users:update"), editUserController);
 userRoutes.delete("/users/:id", authorize("users:delete"), deleteUserController);

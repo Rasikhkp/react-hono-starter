@@ -9,7 +9,7 @@ import type {
 } from "@/shared/types/dataTable";
 import { DebounceInput } from "../ui/debounce-input";
 import { InputGroup, InputGroupAddon } from "../ui/input-group";
-import { DataTableFilterDialog } from "./DataTableFilterDialog";
+import { DataTableFilterControls } from "./DataTableFilterControls";
 import { DataTableSortDropdown } from "./DataTableSortDropdown";
 
 type Props<TData extends RowData> = {
@@ -52,6 +52,7 @@ export function DataTableToolbar<TData extends RowData>({
       <InputGroup className="max-w-80">
         <DebounceInput
           unstyled={true}
+          defaultValue={table.state.globalFilter}
           placeholder={searchPlaceholder}
           debounceMs={300}
           onDebouncedChange={handleSearch}
@@ -85,7 +86,7 @@ export function DataTableToolbar<TData extends RowData>({
         ) : null}
 
         {filterableColumns?.length ? (
-          <DataTableFilterDialog
+          <DataTableFilterControls
             table={table}
             filterableColumns={filterableColumns}
           />
