@@ -48,7 +48,6 @@ export const PermissionForm = (props: PermissionFormProps) => {
     defaultValues: {
       resource: "",
       action: "",
-      description: "",
     },
     validators: {
       onSubmit: createPermissionSchema,
@@ -58,7 +57,6 @@ export const PermissionForm = (props: PermissionFormProps) => {
         name: `${value.resource}:${value.action}`,
         resource: value.resource,
         action: value.action,
-        description: value.description,
       });
     },
   });
@@ -99,16 +97,6 @@ export const PermissionForm = (props: PermissionFormProps) => {
             )}
           </form.AppField>
         </div>
-
-        <form.AppField name="description">
-          {(field) => (
-            <field.TextField
-              label="Description"
-              placeholder="What this permission allows..."
-              required
-            />
-          )}
-        </form.AppField>
 
         <div className="flex items-center gap-2 rounded-md bg-muted/50 px-3 py-2">
           <span className="text-xs text-muted-foreground">Name</span>

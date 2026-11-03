@@ -20,7 +20,6 @@ export const getRole = async (id: string) => {
       "permissions.name",
       "permissions.resource",
       "permissions.action",
-      "permissions.description",
     ])
     .where("role_permissions.roleId", "=", id)
     .execute();

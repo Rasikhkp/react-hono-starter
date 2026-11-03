@@ -3,7 +3,6 @@ import { AppError, ERROR_TYPES } from "@/lib/error";
 
 type CreatePermission = {
   name: string;
-  description: string;
   resource: string;
   action: string;
 };

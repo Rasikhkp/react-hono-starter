@@ -1,15 +1,21 @@
+import { Trash2 } from "lucide-react";
 import {
   buildActionColumns,
   buildRows,
   toggleGranted,
 } from "@/features/permission/lib/permissionMatrix";
 import type { Permission } from "@/features/permission/types";
-import { Checkbox } from "@/shared/components/ui/checkbox";
+import { Button } from "@/shared/components/ui/button";
+import { Label } from "@/shared/components/ui/label";
+import { Switch } from "@/shared/components/ui/switch";
 
 type PermissionBoardProps = {
   permissions: Permission[];
   value: Set<string>;
   onValueChange: (next: Set<string>) => void;
+  permissionsInUse: Set<string>;
+  canDelete: boolean;
+  onDelete: (permission: { id: string; name: string }) => void;
   disabled?: boolean;
 };
 
@@ -17,6 +23,9 @@ export function PermissionBoard({
   permissions,
   value,
   onValueChange,
+  permissionsInUse,
+  canDelete,
+  onDelete,
   disabled = false,
 }: PermissionBoardProps) {
   const columns = buildActionColumns(permissions);
@@ -45,22 +54,48 @@ export function PermissionBoard({
               }
 
               const permissionId = cell.permissionId;
+              const permissionName = `${row.resource}:${cell.action}`;
+              const usedByRole = permissionsInUse.has(permissionId);
 
               return (
-                <label
+                <div
                   key={cell.action}
-                  className="flex cursor-pointer items-center gap-2"
+                  className="flex items-center justify-between gap-2"
                 >
-                  <Checkbox
-                    checked={value.has(permissionId)}
-                    disabled={disabled}
-                    onCheckedChange={() =>
-                      onValueChange(toggleGranted(value, permissionId))
-                    }
-                    aria-label={`${row.resource}:${cell.action}`}
-                  />
-                  <span className="text-sm">{cell.action}</span>
-                </label>
+                  <Label className="min-w-0 cursor-pointer gap-2 font-normal">
+                    <Switch
+                      checked={value.has(permissionId)}
+                      disabled={disabled}
+                      onCheckedChange={() =>
+                        onValueChange(toggleGranted(value, permissionId))
+                      }
+                      aria-label={permissionName}
+                    />
+                    <span className="truncate text-sm capitalize">
+                      {cell.action}
+                    </span>
+                  </Label>
+                  {canDelete && (
+                    <Button
+                      type="button"
+                      size="icon-xs"
+                      variant="ghost"
+                      className="shrink-0 text-muted-foreground hover:text-destructive"
+                      disabled={usedByRole}
+                      title={
+                        usedByRole
+                          ? "Permission is assigned to a role"
+                          : `Delete ${permissionName}`
+                      }
+                      aria-label={`Delete ${permissionName}`}
+                      onClick={() =>
+                        onDelete({ id: permissionId, name: permissionName })
+                      }
+                    >
+                      <Trash2 />
+                    </Button>
+                  )}
+                </div>
               );
             })}
           </div>

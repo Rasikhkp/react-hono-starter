@@ -3,6 +3,10 @@ import { useSetAtom } from "jotai";
 import { KeyRound, Pencil, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { CreatePermissionDialog } from "@/features/permission/components/CreatePermissionDialog";
+import {
+  DeletePermissionDialog,
+  type PermissionToDelete,
+} from "@/features/permission/components/DeletePermissionDialog";
 import type { Permission } from "@/features/permission/types";
 import { queryClient } from "@/main";
 import { Badge } from "@/shared/components/ui/badge";
@@ -25,6 +29,7 @@ type RolesPanelProps = {
   isLoading: boolean;
   isError: boolean;
   canCreatePermission: boolean;
+  canDeletePermission: boolean;
   canUpdate: boolean;
   canDelete: boolean;
 };
@@ -96,6 +101,7 @@ export function RolesPanel({
   isLoading,
   isError,
   canCreatePermission,
+  canDeletePermission,
   canUpdate,
   canDelete,
 }: RolesPanelProps) {
@@ -106,6 +112,8 @@ export function RolesPanel({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Set<string>>(new Set());
   const [dirty, setDirty] = useState(false);
+  const [permissionToDelete, setPermissionToDelete] =
+    useState<PermissionToDelete | null>(null);
 
   const selectedRole =
     roles.find((role) => role.id === selectedId) ?? roles[0] ?? null;
@@ -116,6 +124,16 @@ export function RolesPanel({
         selectedRole?.permissions.map((permission) => permission.id) ?? [],
       ),
     [selectedRole],
+  );
+
+  const permissionsInUse = useMemo(
+    () =>
+      new Set(
+        roles.flatMap((role) =>
+          role.permissions.map((permission) => permission.id),
+        ),
+      ),
+    [roles],
   );
 
   useEffect(() => {
@@ -210,6 +228,15 @@ export function RolesPanel({
   const resetPermissions = () => {
     setDraft(new Set(savedPermissionIds));
     setDirty(false);
+  };
+
+  const handlePermissionDeleted = (permissionId: string) => {
+    if (!draft.has(permissionId)) return;
+
+    const next = new Set(draft);
+    next.delete(permissionId);
+    setDraft(next);
+    setDirty(!sameIds(next, savedPermissionIds));
   };
 
   if (isLoading) {
@@ -334,6 +361,9 @@ export function RolesPanel({
                 permissions={permissionsQuery.data?.data ?? []}
                 value={draft}
                 onValueChange={handleValueChange}
+                permissionsInUse={permissionsInUse}
+                canDelete={canDeletePermission}
+                onDelete={setPermissionToDelete}
                 disabled={!canUpdate}
               />
             )}
@@ -366,6 +396,14 @@ export function RolesPanel({
           No roles found.
         </div>
       )}
+
+      <DeletePermissionDialog
+        permission={permissionToDelete}
+        onOpenChange={(open) => {
+          if (!open) setPermissionToDelete(null);
+        }}
+        onDeleted={handlePermissionDeleted}
+      />
     </div>
   );
 }

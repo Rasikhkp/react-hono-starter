@@ -29,7 +29,6 @@ export const rolePermissionSeeder = async (): Promise<string[]> => {
     await db
       .updateTable("permissions")
       .set({
-        description: permission.description,
         resource: permission.resource,
         action: permission.action,
       })

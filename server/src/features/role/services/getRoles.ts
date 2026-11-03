@@ -16,7 +16,6 @@ export const getRoles = async () => {
       "permissions.name as permissionName",
       "permissions.resource as permissionResource",
       "permissions.action as permissionAction",
-      "permissions.description as permissionDescription",
     ])
     .execute();
 
@@ -27,7 +26,6 @@ export const getRoles = async () => {
       name: string;
       resource: string;
       action: string;
-      description: string | null;
     }[]
   >();
 
@@ -39,7 +37,6 @@ export const getRoles = async () => {
       name: rolePermission.permissionName,
       resource: rolePermission.permissionResource,
       action: rolePermission.permissionAction,
-      description: rolePermission.permissionDescription,
     });
 
     rolePermissionsMap.set(rolePermission.roleId, permissions);

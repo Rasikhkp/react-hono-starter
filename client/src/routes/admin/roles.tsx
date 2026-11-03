@@ -35,6 +35,8 @@ function RouteComponent() {
   const canCreateRole = auth?.permissions?.includes("roles:create") ?? false;
   const canCreatePermission =
     auth?.permissions?.includes("permissions:create") ?? false;
+  const canDeletePermission =
+    auth?.permissions?.includes("permissions:delete") ?? false;
   const canUpdate = auth?.permissions?.includes("roles:update") ?? false;
   const canDelete = auth?.permissions?.includes("roles:delete") ?? false;
 
@@ -50,6 +52,7 @@ function RouteComponent() {
         isLoading={rolesQuery.isLoading}
         isError={rolesQuery.isError}
         canCreatePermission={canCreatePermission}
+        canDeletePermission={canDeletePermission}
         canUpdate={canUpdate}
         canDelete={canDelete}
       />
