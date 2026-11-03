@@ -54,6 +54,7 @@ const KeyCircleIcon = forwardRef<KeyIconHandle, KeyIconProps>(
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         {...props}
+        aria-hidden="true"
       >
         <motion.svg
           animate={controls}

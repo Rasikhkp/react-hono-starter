@@ -1,5 +1,5 @@
 import { db } from "@/db/database";
-import { getAuthUser } from "@/features/auth/services/getAuthUser";
+import { getSessionUser } from "@/features/auth/services/getSessionUser";
 import { AppError, ERROR_TYPES } from "@/lib/error";
 import { hashPassword, verifyPassword } from "@/lib/password";
 
@@ -120,5 +120,11 @@ export const updateOwnProfile = async (
     .where("id", "=", userId)
     .execute();
 
-  return await getAuthUser(userId);
+  const sessionUser = await getSessionUser(userId);
+
+  if (!sessionUser) {
+    throw new AppError(ERROR_TYPES.NOT_FOUND, "User not found", 404);
+  }
+
+  return sessionUser;
 };

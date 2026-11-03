@@ -5,14 +5,16 @@ export function usePermission() {
   const auth = useAtomValue(authAtom);
 
   const permissions = auth?.permissions ?? [];
-  const permissionNames = new Set(permissions.map((p) => p.name));
+  const permissionNames = new Set(permissions);
 
   const hasPermission = (permission: string) => {
     return permissionNames.has(permission);
   };
 
-  const hasAnyPermission = (...perms: string[]) => {
-    return perms.some((p) => permissionNames.has(p));
+  const hasAnyPermission = (...permissionsToCheck: string[]) => {
+    return permissionsToCheck.some((permission) =>
+      permissionNames.has(permission),
+    );
   };
 
   return { hasPermission, hasAnyPermission, permissions };

@@ -13,7 +13,7 @@ export function mapAuthPayloadToUser(data: {
   createdAt?: string | null;
   updatedAt?: string | null;
   roles?: { id: string; name: string }[];
-  permissions?: { id: string; name: string; resource: string }[];
+  permissions?: string[];
 }): User {
   return {
     id: data.id,

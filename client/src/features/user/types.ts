@@ -1,9 +1,3 @@
-export type PermissionInfo = {
-  id: string;
-  name: string;
-  resource: string;
-};
-
 export type RoleInfo = {
   id: string;
   name: string;
@@ -21,7 +15,7 @@ export type User = {
   createdAt: string | null;
   updatedAt: string | null;
   roles: RoleInfo[];
-  permissions: PermissionInfo[];
+  permissions: string[];
 };
 
 export type CreateUser = {

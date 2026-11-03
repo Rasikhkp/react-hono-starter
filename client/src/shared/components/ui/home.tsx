@@ -54,7 +54,7 @@ const HomeIcon = forwardRef<HomeIconHandle, HomeIconProps>(
           controls.start("animate");
         }
       },
-      [controls, onMouseEnter]
+      [controls, onMouseEnter],
     );
 
     const handleMouseLeave = useCallback(
@@ -65,7 +65,7 @@ const HomeIcon = forwardRef<HomeIconHandle, HomeIconProps>(
           controls.start("normal");
         }
       },
-      [controls, onMouseLeave]
+      [controls, onMouseLeave],
     );
     return (
       <div
@@ -73,8 +73,10 @@ const HomeIcon = forwardRef<HomeIconHandle, HomeIconProps>(
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         {...props}
+        aria-hidden="true"
       >
         <svg
+          aria-hidden="true"
           fill="none"
           height={size}
           stroke="currentColor"
@@ -95,7 +97,7 @@ const HomeIcon = forwardRef<HomeIconHandle, HomeIconProps>(
         </svg>
       </div>
     );
-  }
+  },
 );
 
 HomeIcon.displayName = "HomeIcon";

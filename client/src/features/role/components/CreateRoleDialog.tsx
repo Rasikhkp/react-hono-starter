@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -18,16 +19,23 @@ export function CreateRoleDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button />}>Create Role</DialogTrigger>
-      <DialogPopup className="sm:max-w-xl">
+      <DialogTrigger render={<Button />}>
+        <Plus />
+        Create Role
+      </DialogTrigger>
+      <DialogPopup className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Create Role</DialogTitle>
           <DialogDescription>
-            Define a new role and assign permissions to it.
+            Define a new role. You can assign permissions after it is created.
           </DialogDescription>
         </DialogHeader>
-        <DialogPanel className="grid gap-4">
-          <RoleForm mode="create" onSuccess={() => setOpen(false)} />
+        <DialogPanel>
+          <RoleForm
+            mode="create"
+            permissionIds={[]}
+            onSuccess={() => setOpen(false)}
+          />
         </DialogPanel>
         <DialogFooter>
           <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>

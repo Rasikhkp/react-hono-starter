@@ -17,7 +17,6 @@ import {
   AnimatedSidebarRail,
   useAnimatedSidebar,
 } from "./motion/animated-sidebar";
-import { KeyCircleIcon } from "./ui/key-circle";
 import { UserIcon } from "./ui/user";
 import { UsersRoundIcon } from "./ui/users-round";
 
@@ -39,12 +38,6 @@ const allMenuItems = [
     url: "/admin/roles",
     icon: UsersRoundIcon,
     permission: "roles:read",
-  },
-  {
-    name: "Permissions",
-    url: "/admin/permissions",
-    icon: KeyCircleIcon,
-    permission: "permissions:read",
   },
 ] as const;
 

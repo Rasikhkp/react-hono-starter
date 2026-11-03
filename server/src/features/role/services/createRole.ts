@@ -3,7 +3,7 @@ import { AppError, ERROR_TYPES } from "@/lib/error";
 
 type CreateRole = {
   name: string;
-  description: string | null;
+  description?: string | null;
   permissionIds?: string[];
 };
 
@@ -16,7 +16,7 @@ export const createRole = async (input: CreateRole) => {
       .values({
         id: newRoleId,
         name: input.name,
-        description: input.description,
+        description: input.description?.trim() || null,
       })
       .execute();
 
@@ -27,18 +27,20 @@ export const createRole = async (input: CreateRole) => {
           input.permissionIds.map((permissionId) => ({
             roleId: newRoleId,
             permissionId,
-          })),
+          }))
         )
         .execute();
     }
   } catch (err: any) {
     if (err.code === "ER_DUP_ENTRY") {
       throw new AppError(
-        ERROR_TYPES.CONFLICT,
+        ERROR_TYPES.ROLE_ALREADY_EXISTS,
         "A role with this name already exists",
-        409,
+        409
       );
     }
     throw err;
   }
+
+  return newRoleId;
 };

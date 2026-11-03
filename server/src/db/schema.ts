@@ -10,6 +10,7 @@ export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
   : ColumnType<T, T | undefined, T>;
 
 export interface Permission {
+  action: string;
   createdAt: Generated<Date | null>;
   description: string | null;
   id: string;

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { type } from "arktype";
 import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
 import { SignInForm } from "@/features/auth/components/SignInForm";
+import { ZitadelSignInButton } from "@/features/auth/components/ZitadelSignInButton";
 import {
   Card,
   CardContent,
@@ -11,7 +12,6 @@ import {
 } from "@/shared/components/ui/card";
 import { FieldDescription } from "@/shared/components/ui/field";
 import { Separator } from "@/shared/components/ui/separator";
-import { ZitadelSignInButton } from "@/features/auth/components/ZitadelSignInButton";
 
 export const Route = createFileRoute("/_auth-layout/sign-in")({
   validateSearch: type({ redirect: "string?" }),
@@ -30,7 +30,7 @@ function RouteComponent() {
       <CardContent className="flex flex-col gap-4">
         <SignInForm />
         {import.meta.env.VITE_GOOGLE_CLIENT_ID ||
-          import.meta.env.VITE_ZITADEL_CLIENT_ID ? (
+        import.meta.env.VITE_ZITADEL_CLIENT_ID ? (
           <>
             <div className="relative flex items-center gap-2 py-1">
               <Separator className="flex-1" />

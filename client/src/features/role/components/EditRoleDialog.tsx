@@ -10,8 +10,7 @@ import {
   DialogPopup,
   DialogTitle,
 } from "@/shared/components/ui/dialog";
-import { editDialogOpenAtom } from "../atoms/editDialogOpenAtom";
-import { selectedRoleAtom } from "../atoms/selectedRoleAtom";
+import { editDialogOpenAtom, selectedRoleAtom } from "../atoms/roleAtoms";
 import { RoleForm } from "./RoleForm";
 
 export function EditRoleDialog() {
@@ -20,18 +19,19 @@ export function EditRoleDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogPopup className="sm:max-w-xl">
+      <DialogPopup className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Edit Role</DialogTitle>
-          <DialogDescription>
-            Update the role details and permissions.
-          </DialogDescription>
+          <DialogDescription>Update the role details.</DialogDescription>
         </DialogHeader>
         <DialogPanel className="grid gap-4">
           {role && (
             <RoleForm
               mode="edit"
               role={role}
+              permissionIds={role.permissions.map(
+                (permission) => permission.id,
+              )}
               onSuccess={() => setOpen(false)}
             />
           )}

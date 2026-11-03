@@ -1,30 +1,23 @@
-export type Permission = {
-  id: string;
-  name: string;
-  resource: string;
-  description: string | null;
-  createdAt: Date | null;
-  updatedAt: Date | null;
-};
+import type { Permission } from "@/features/permission/types";
 
 export type Role = {
   id: string;
   name: string;
   description: string | null;
+  permissions: Permission[];
+  memberCount: number;
   createdAt: Date | null;
   updatedAt: Date | null;
-  permissions: Permission[];
 };
 
 export type CreateRole = {
   name: string;
-  description: string | null;
-  permissionIds?: string[];
+  description?: string;
+  permissionIds: string[];
 };
 
 export type EditRole = {
-  id: string;
   name: string;
-  description: string | null;
-  permissionIds?: string[];
+  description?: string;
+  permissionIds: string[];
 };

@@ -5,23 +5,25 @@ export const authorize = (...requiredPermissions: string[]) => {
   return async (c: Context, next: Next) => {
     const user = c.get("user");
 
-    if (!user || !user.permissions) {
+    if (!user) {
       throw new AppError(
-        ERROR_TYPES.FORBIDDEN,
-        "You do not have permission to access this resource",
-        403,
+        ERROR_TYPES.UNAUTHORIZED,
+        "Authentication required",
+        401
       );
     }
 
-    const userPermissionNames = new Set(user.permissions.map((p: { name: string }) => p.name));
+    const userPermissions = new Set<string>(user.permissions ?? []);
 
-    const hasAll = requiredPermissions.every((p) => userPermissionNames.has(p));
+    const hasPermission = requiredPermissions.some((permission) =>
+      userPermissions.has(permission)
+    );
 
-    if (!hasAll) {
+    if (!hasPermission) {
       throw new AppError(
         ERROR_TYPES.FORBIDDEN,
-        "You do not have permission to access this resource",
-        403,
+        "You do not have permission to perform this action",
+        403
       );
     }
 

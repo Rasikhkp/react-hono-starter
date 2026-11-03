@@ -77,8 +77,10 @@ const UserIcon = forwardRef<UserIconHandle, UserIconProps>(
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         {...props}
+        aria-hidden="true"
       >
         <svg
+          aria-hidden="true"
           fill="none"
           height={size}
           stroke="currentColor"

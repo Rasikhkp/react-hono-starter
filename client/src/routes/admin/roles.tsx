@@ -1,15 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { useAtomValue } from "jotai";
 import { CreateRoleDialog } from "@/features/role/components/CreateRoleDialog";
 import { DeleteRoleDialog } from "@/features/role/components/DeleteRoleDialog";
 import { EditRoleDialog } from "@/features/role/components/EditRoleDialog";
-import { RoleCard } from "@/features/role/components/RoleCard";
+import { RolesPanel } from "@/features/role/components/RolesPanel";
 import type { Role } from "@/features/role/types";
-import { toastManager } from "@/shared/components/ui/toast";
-import { usePermission } from "@/shared/hooks/usePermission";
+import { authAtom } from "@/shared/atoms/authAtom";
+import { RequirePermission } from "@/shared/components/errors/RequirePermission";
 import { useUpdateBreadcrumbs } from "@/shared/hooks/useUpdateBreadcrumbs";
 import { api } from "@/shared/lib/api";
-import { parseSafeError } from "@/shared/lib/error";
 
 export const Route = createFileRoute("/admin/roles")({
   component: RouteComponent,
@@ -21,9 +21,9 @@ function RouteComponent() {
     { name: "Roles", url: "/admin/roles" },
   ]);
 
-  const { hasPermission } = usePermission();
+  const auth = useAtomValue(authAtom);
 
-  const query = useQuery({
+  const rolesQuery = useQuery({
     queryKey: ["roles"],
     queryFn: () =>
       api
@@ -31,42 +31,31 @@ function RouteComponent() {
         .json<{ data: Role[] | null; error: unknown | null }>(),
   });
 
-  if (query.isError) {
-    toastManager.add({
-      type: "error",
-      description: parseSafeError(query.error).message,
-      title: "Error occurred",
-    });
-  }
-
-  const roles = query.data?.data ?? [];
+  const roles = rolesQuery.data?.data ?? [];
+  const canCreateRole = auth?.permissions?.includes("roles:create") ?? false;
+  const canCreatePermission =
+    auth?.permissions?.includes("permissions:create") ?? false;
+  const canUpdate = auth?.permissions?.includes("roles:update") ?? false;
+  const canDelete = auth?.permissions?.includes("roles:delete") ?? false;
 
   return (
-    <div className="max-w-7xl mx-auto">
-      <div className="flex justify-between items-end mb-5">
-        <div className="text-3xl font-bold">Role Management</div>
-        {hasPermission("roles:create") && <CreateRoleDialog />}
+    <RequirePermission permission="roles:read">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <div className="min-w-0 text-3xl font-bold">Role Management</div>
+        {canCreateRole && <CreateRoleDialog />}
       </div>
 
-      {query.isLoading ? (
-        <div className="text-muted-foreground">Loading roles...</div>
-      ) : roles.length === 0 ? (
-        <div className="text-muted-foreground">No roles found.</div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {roles.map((role) => (
-            <RoleCard
-              key={role.id}
-              role={role}
-              canEdit={hasPermission("roles:update")}
-              canDelete={hasPermission("roles:delete")}
-            />
-          ))}
-        </div>
-      )}
+      <RolesPanel
+        roles={roles}
+        isLoading={rolesQuery.isLoading}
+        isError={rolesQuery.isError}
+        canCreatePermission={canCreatePermission}
+        canUpdate={canUpdate}
+        canDelete={canDelete}
+      />
 
       <EditRoleDialog />
       <DeleteRoleDialog />
-    </div>
+    </RequirePermission>
   );
 }

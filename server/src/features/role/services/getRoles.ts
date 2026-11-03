@@ -4,7 +4,7 @@ export const getRoles = async () => {
   const roles = await db
     .selectFrom("roles")
     .selectAll()
-    .orderBy("createdAt", "desc")
+    .orderBy("name", "asc")
     .execute();
 
   const rolePermissions = await db
@@ -15,26 +15,51 @@ export const getRoles = async () => {
       "permissions.id as permissionId",
       "permissions.name as permissionName",
       "permissions.resource as permissionResource",
+      "permissions.action as permissionAction",
       "permissions.description as permissionDescription",
     ])
     .execute();
 
-  const permissionsByRoleId = new Map<string, typeof rolePermissions>();
-  for (const rp of rolePermissions) {
-    if (!permissionsByRoleId.has(rp.roleId)) {
-      permissionsByRoleId.set(rp.roleId, []);
-    }
-    permissionsByRoleId.get(rp.roleId)!.push(rp);
+  const rolePermissionsMap = new Map<
+    string,
+    {
+      id: string;
+      name: string;
+      resource: string;
+      action: string;
+      description: string | null;
+    }[]
+  >();
+
+  for (const rolePermission of rolePermissions) {
+    const permissions = rolePermissionsMap.get(rolePermission.roleId) ?? [];
+
+    permissions.push({
+      id: rolePermission.permissionId,
+      name: rolePermission.permissionName,
+      resource: rolePermission.permissionResource,
+      action: rolePermission.permissionAction,
+      description: rolePermission.permissionDescription,
+    });
+
+    rolePermissionsMap.set(rolePermission.roleId, permissions);
+  }
+
+  const roleMemberCounts = await db
+    .selectFrom("user_roles")
+    .select(["roleId", db.fn.count("userId").as("memberCount")])
+    .groupBy("roleId")
+    .execute();
+
+  const memberCountMap = new Map<string, number>();
+
+  for (const row of roleMemberCounts) {
+    memberCountMap.set(row.roleId, Number(row.memberCount));
   }
 
   return roles.map((role) => ({
     ...role,
-    permissions:
-      permissionsByRoleId.get(role.id)?.map((p) => ({
-        id: p.permissionId,
-        name: p.permissionName,
-        resource: p.permissionResource,
-        description: p.permissionDescription,
-      })) ?? [],
+    memberCount: memberCountMap.get(role.id) ?? 0,
+    permissions: rolePermissionsMap.get(role.id) ?? [],
   }));
 };

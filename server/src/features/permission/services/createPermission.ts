@@ -3,8 +3,9 @@ import { AppError, ERROR_TYPES } from "@/lib/error";
 
 type CreatePermission = {
   name: string;
-  description: string | null;
+  description: string;
   resource: string;
+  action: string;
 };
 
 export const createPermission = async (input: CreatePermission) => {
@@ -15,17 +16,15 @@ export const createPermission = async (input: CreatePermission) => {
       .insertInto("permissions")
       .values({
         id: newPermissionId,
-        name: input.name,
-        description: input.description,
-        resource: input.resource,
+        ...input,
       })
       .execute();
   } catch (err: any) {
     if (err.code === "ER_DUP_ENTRY") {
       throw new AppError(
-        ERROR_TYPES.CONFLICT,
+        ERROR_TYPES.PERMISSION_ALREADY_EXISTS,
         "A permission with this name already exists",
-        409,
+        409
       );
     }
     throw err;

@@ -1,12 +1,10 @@
 import { db } from "../database";
-import { permissionSeeder } from "./permissionSeeder";
-import { roleSeeder } from "./roleSeeder";
+import { rolePermissionSeeder } from "./rolePermissionSeeder";
 import { userSeeder } from "./userSeeder";
 
 const runSeeder = async () => {
   try {
-    const permissionIds = await permissionSeeder();
-    const roleIds = await roleSeeder(permissionIds);
+    const roleIds = await rolePermissionSeeder();
     await userSeeder(roleIds);
   } finally {
     await db.destroy();

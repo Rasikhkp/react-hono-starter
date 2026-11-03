@@ -13,6 +13,7 @@ import { sortableUserColumn } from "@/features/user/lib/sortableUserColumn";
 import { userColumns } from "@/features/user/lib/userColumns";
 import type { User } from "@/features/user/types";
 import { DataTable } from "@/shared/components/data-table/DataTable";
+import { RequirePermission } from "@/shared/components/errors/RequirePermission";
 import { toastManager } from "@/shared/components/ui/toast";
 import { usePermission } from "@/shared/hooks/usePermission";
 import { useUpdateBreadcrumbs } from "@/shared/hooks/useUpdateBreadcrumbs";
@@ -50,32 +51,34 @@ function RouteComponent() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto">
-      <div className="flex justify-between items-end mb-5">
-        <div className="text-3xl font-bold">User Management</div>
+    <RequirePermission permission="users:read">
+      <div>
+        <div className="flex justify-between items-end mb-5">
+          <div className="text-3xl font-bold">User Management</div>
 
-        {hasPermission("users:create") && <CreateUserDialog />}
+          {hasPermission("users:create") && <CreateUserDialog />}
+        </div>
+
+        <DataTable
+          data={query.data?.data || []}
+          searchPlaceholder="Search name or email..."
+          isLoading={query.isLoading}
+          isError={query.isError}
+          columns={userColumns}
+          sortableColumns={sortableUserColumn}
+          filterableColumns={filterableUserColumn}
+          defaultSort={[{ id: "createdAt", desc: true }]}
+          onDeleteMany={(users) => {
+            setSelectedUsers(users as User[]);
+            setDeleteManyDialogOpen(true);
+          }}
+        />
+
+        <EditUserDialog />
+        <DeleteUserDialog />
+        <DeleteUsersDialog />
+        <UserDetailDialog />
       </div>
-
-      <DataTable
-        data={query.data?.data || []}
-        searchPlaceholder="Search name or email..."
-        isLoading={query.isLoading}
-        isError={query.isError}
-        columns={userColumns}
-        sortableColumns={sortableUserColumn}
-        filterableColumns={filterableUserColumn}
-        defaultSort={[{ id: "createdAt", desc: true }]}
-        onDeleteMany={(users) => {
-          setSelectedUsers(users as User[]);
-          setDeleteManyDialogOpen(true);
-        }}
-      />
-
-      <EditUserDialog />
-      <DeleteUserDialog />
-      <DeleteUsersDialog />
-      <UserDetailDialog />
-    </div>
+    </RequirePermission>
   );
 }

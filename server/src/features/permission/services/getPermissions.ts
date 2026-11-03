@@ -5,6 +5,6 @@ export const getPermissions = async () => {
     .selectFrom("permissions")
     .selectAll()
     .orderBy("resource", "asc")
-    .orderBy("name", "asc")
+    .orderBy("action", "asc")
     .execute();
 };

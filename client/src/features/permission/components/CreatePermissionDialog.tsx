@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -18,21 +19,25 @@ export function CreatePermissionDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button />}>Create Permission</DialogTrigger>
-      <DialogPopup className="sm:max-w-sm">
+      <DialogTrigger render={<Button size="sm" />}>
+        <Plus />
+        Create Permission
+      </DialogTrigger>
+      <DialogPopup className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Create Permission</DialogTitle>
           <DialogDescription>
-            Add a new permission to the system.
+            Define a new permission. The name is generated from the resource and
+            action.
           </DialogDescription>
         </DialogHeader>
-        <DialogPanel className="grid gap-4">
-          <PermissionForm mode="create" onSuccess={() => setOpen(false)} />
+        <DialogPanel>
+          <PermissionForm onSuccess={() => setOpen(false)} />
         </DialogPanel>
         <DialogFooter>
           <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
           <Button type="submit" form="permission-form">
-            Save
+            Create
           </Button>
         </DialogFooter>
       </DialogPopup>

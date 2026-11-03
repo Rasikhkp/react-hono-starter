@@ -1,6 +1,6 @@
 import { db } from "@/db/database";
 import { AppError, ERROR_TYPES } from "@/lib/error";
-import { getAuthUser } from "./getAuthUser";
+import { getSessionUser } from "./getSessionUser";
 
 export const unlinkGoogleForUser = async (userId: string) => {
   const row = await db
@@ -17,7 +17,7 @@ export const unlinkGoogleForUser = async (userId: string) => {
     throw new AppError(
       ERROR_TYPES.VALIDATION_ERROR,
       "Google is not linked to this account",
-      400,
+      400
     );
   }
 
@@ -25,7 +25,7 @@ export const unlinkGoogleForUser = async (userId: string) => {
     throw new AppError(
       ERROR_TYPES.VALIDATION_ERROR,
       "Set a password before disconnecting Google",
-      400,
+      400
     );
   }
 
@@ -35,5 +35,11 @@ export const unlinkGoogleForUser = async (userId: string) => {
     .where("id", "=", userId)
     .execute();
 
-  return await getAuthUser(userId)
+  const sessionUser = await getSessionUser(userId);
+
+  if (!sessionUser) {
+    throw new AppError(ERROR_TYPES.NOT_FOUND, "User not found", 404);
+  }
+
+  return sessionUser;
 };

@@ -13,6 +13,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "./ui/breadcrumb";
+import { ExpandLayoutToggle } from "./ui/expand-layout-toggle";
 import { ThemeToggle } from "./ui/theme-toggle";
 
 export function NavBar() {
@@ -75,6 +76,7 @@ export function NavBar() {
       </div>
       <div className="flex items-center gap-2">
         <SearchCommand />
+        <ExpandLayoutToggle />
         <ThemeToggle />
         <UserMenu />
       </div>

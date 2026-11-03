@@ -56,6 +56,10 @@ For multi-step tasks, state a brief plan:
 
 Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
 
+## 5. Never Start a Browser
+
+Do not open, launch, or automate any browser, even if browser tools are available. Do not use browser-based verification, screenshots, or UI automation. Verify work with typechecks, tests, builds, and non-browser commands only.
+
 ---
 
 # Client (`client/`) — agent guide

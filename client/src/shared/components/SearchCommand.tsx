@@ -1,4 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
+import { useAtomValue } from "jotai";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -6,6 +7,7 @@ import {
   Search,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { authAtom } from "@/shared/atoms/authAtom";
 import { Button } from "@/shared/components/ui/button";
 import {
   Command,
@@ -22,18 +24,22 @@ import {
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { Kbd, KbdGroup } from "./ui/cossui/kbd";
 
-const items = [
-  { value: "/admin", label: "Home" },
-  { value: "/admin/users", label: "User" },
-  { value: "/admin/roles", label: "Roles" },
-  { value: "/admin/permissions", label: "Permission" },
-  { value: "/admin/profile", label: "Profile" },
+const allItems = [
+  { value: "/admin", label: "Home", permission: null },
+  { value: "/admin/users", label: "User", permission: "users:read" },
+  { value: "/admin/roles", label: "Roles", permission: "roles:read" },
+  { value: "/admin/profile", label: "Profile", permission: null },
 ];
 
 export function SearchCommand() {
   const isMobile = useMediaQuery("max-md");
   const navigate = useNavigate();
+  const auth = useAtomValue(authAtom);
   const [open, setOpen] = useState(false);
+
+  const items = allItems.filter(
+    (item) => !item.permission || auth?.permissions?.includes(item.permission),
+  );
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {

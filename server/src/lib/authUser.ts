@@ -1,12 +1,7 @@
 import { sql } from "kysely";
+import { AppError, ERROR_TYPES } from "./error";
 
-export type PermissionInfo = {
-  id: string;
-  name: string;
-  resource: string;
-};
-
-export type RoleInfo = {
+export type AuthUserRole = {
   id: string;
   name: string;
 };
@@ -20,8 +15,8 @@ export type AuthUser = {
   googleSub: string | null;
   hasPassword: boolean;
   avatar: string | null;
-  roles: RoleInfo[];
-  permissions: PermissionInfo[];
+  roles: AuthUserRole[];
+  permissions: string[];
 };
 
 /** Safe session user fields (omit password hash). Include `hasPassword` via SQL. */
@@ -36,32 +31,13 @@ export const authUserFields = [
   sql<number>`IF(password IS NULL, 0, 1)`.as("hasPassword"),
 ] as const;
 
-export type AuthUserRow = {
-  id: string;
-  name: string;
-  email: string;
-  isActive: number | null;
-  isEmailVerified: number | null;
-  googleSub: string | null;
-  avatar: string | null;
-  hasPassword: number;
-};
-
-export function toAuthUser(
-  row: AuthUserRow,
-  roles: RoleInfo[],
-  permissions: PermissionInfo[],
-): AuthUser {
-  return {
-    id: row.id,
-    name: row.name,
-    email: row.email,
-    isActive: row.isActive,
-    isEmailVerified: row.isEmailVerified,
-    googleSub: row.googleSub ?? null,
-    avatar: row.avatar ?? null,
-    hasPassword: row.hasPassword === 1,
-    roles,
-    permissions,
-  };
+/** A session is only valid for active users. */
+export function assertAccountAllowed(user: Pick<AuthUser, "isActive">) {
+  if (!user.isActive) {
+    throw new AppError(
+      ERROR_TYPES.ACCOUNT_INACTIVE,
+      "Your account is inactive",
+      401
+    );
+  }
 }

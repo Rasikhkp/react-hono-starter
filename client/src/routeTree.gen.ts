@@ -16,7 +16,6 @@ import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as AdminRolesRouteImport } from './routes/admin/roles'
 import { Route as AdminProfileRouteImport } from './routes/admin/profile'
-import { Route as AdminPermissionsRouteImport } from './routes/admin/permissions'
 import { Route as AdminDemoServerTableRouteImport } from './routes/admin/demo-server-table'
 import { Route as AuthLayoutSignUpRouteImport } from './routes/_auth-layout/sign-up'
 import { Route as AuthLayoutSignInRouteImport } from './routes/_auth-layout/sign-in'
@@ -56,11 +55,6 @@ const AdminProfileRoute = AdminProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AdminRouteRoute,
 } as any)
-const AdminPermissionsRoute = AdminPermissionsRouteImport.update({
-  id: '/permissions',
-  path: '/permissions',
-  getParentRoute: () => AdminRouteRoute,
-} as any)
 const AdminDemoServerTableRoute = AdminDemoServerTableRouteImport.update({
   id: '/demo-server-table',
   path: '/demo-server-table',
@@ -88,7 +82,6 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof AuthLayoutSignInRoute
   '/sign-up': typeof AuthLayoutSignUpRoute
   '/admin/demo-server-table': typeof AdminDemoServerTableRoute
-  '/admin/permissions': typeof AdminPermissionsRoute
   '/admin/profile': typeof AdminProfileRoute
   '/admin/roles': typeof AdminRolesRoute
   '/admin/users': typeof AdminUsersRoute
@@ -100,7 +93,6 @@ export interface FileRoutesByTo {
   '/sign-in': typeof AuthLayoutSignInRoute
   '/sign-up': typeof AuthLayoutSignUpRoute
   '/admin/demo-server-table': typeof AdminDemoServerTableRoute
-  '/admin/permissions': typeof AdminPermissionsRoute
   '/admin/profile': typeof AdminProfileRoute
   '/admin/roles': typeof AdminRolesRoute
   '/admin/users': typeof AdminUsersRoute
@@ -115,7 +107,6 @@ export interface FileRoutesById {
   '/_auth-layout/sign-in': typeof AuthLayoutSignInRoute
   '/_auth-layout/sign-up': typeof AuthLayoutSignUpRoute
   '/admin/demo-server-table': typeof AdminDemoServerTableRoute
-  '/admin/permissions': typeof AdminPermissionsRoute
   '/admin/profile': typeof AdminProfileRoute
   '/admin/roles': typeof AdminRolesRoute
   '/admin/users': typeof AdminUsersRoute
@@ -130,7 +121,6 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/admin/demo-server-table'
-    | '/admin/permissions'
     | '/admin/profile'
     | '/admin/roles'
     | '/admin/users'
@@ -142,7 +132,6 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/admin/demo-server-table'
-    | '/admin/permissions'
     | '/admin/profile'
     | '/admin/roles'
     | '/admin/users'
@@ -156,7 +145,6 @@ export interface FileRouteTypes {
     | '/_auth-layout/sign-in'
     | '/_auth-layout/sign-up'
     | '/admin/demo-server-table'
-    | '/admin/permissions'
     | '/admin/profile'
     | '/admin/roles'
     | '/admin/users'
@@ -222,13 +210,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminProfileRouteImport
       parentRoute: typeof AdminRouteRoute
     }
-    '/admin/permissions': {
-      id: '/admin/permissions'
-      path: '/permissions'
-      fullPath: '/admin/permissions'
-      preLoaderRoute: typeof AdminPermissionsRouteImport
-      parentRoute: typeof AdminRouteRoute
-    }
     '/admin/demo-server-table': {
       id: '/admin/demo-server-table'
       path: '/demo-server-table'
@@ -276,7 +257,6 @@ const AuthLayoutRouteRouteWithChildren = AuthLayoutRouteRoute._addFileChildren(
 
 interface AdminRouteRouteChildren {
   AdminDemoServerTableRoute: typeof AdminDemoServerTableRoute
-  AdminPermissionsRoute: typeof AdminPermissionsRoute
   AdminProfileRoute: typeof AdminProfileRoute
   AdminRolesRoute: typeof AdminRolesRoute
   AdminUsersRoute: typeof AdminUsersRoute
@@ -285,7 +265,6 @@ interface AdminRouteRouteChildren {
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminDemoServerTableRoute: AdminDemoServerTableRoute,
-  AdminPermissionsRoute: AdminPermissionsRoute,
   AdminProfileRoute: AdminProfileRoute,
   AdminRolesRoute: AdminRolesRoute,
   AdminUsersRoute: AdminUsersRoute,

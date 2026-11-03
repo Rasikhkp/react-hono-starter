@@ -1,33 +1,27 @@
 import { db } from "@/db/database";
 import { AppError, ERROR_TYPES } from "@/lib/error";
 
-type EditRole = {
+type UpdateRole = {
   id: string;
   name: string;
-  description: string | null;
+  description?: string | null;
   permissionIds?: string[];
 };
 
-export const editRole = async (input: EditRole) => {
-  const role = await db
-    .selectFrom("roles")
-    .select("id")
-    .where("id", "=", input.id)
-    .executeTakeFirst();
-
-  if (!role) {
-    throw new AppError(ERROR_TYPES.NOT_FOUND, "Role not found", 404);
-  }
-
+export const updateRole = async (input: UpdateRole) => {
   try {
-    await db
+    const result = await db
       .updateTable("roles")
       .set({
         name: input.name,
-        description: input.description,
+        description: input.description?.trim() || null,
       })
       .where("id", "=", input.id)
-      .execute();
+      .executeTakeFirst();
+
+    if (Number(result.numUpdatedRows) === 0) {
+      throw new AppError(ERROR_TYPES.NOT_FOUND, "Role not found", 404);
+    }
 
     await db
       .deleteFrom("role_permissions")
@@ -41,16 +35,16 @@ export const editRole = async (input: EditRole) => {
           input.permissionIds.map((permissionId) => ({
             roleId: input.id,
             permissionId,
-          })),
+          }))
         )
         .execute();
     }
   } catch (err: any) {
     if (err.code === "ER_DUP_ENTRY") {
       throw new AppError(
-        ERROR_TYPES.CONFLICT,
+        ERROR_TYPES.ROLE_ALREADY_EXISTS,
         "A role with this name already exists",
-        409,
+        409
       );
     }
     throw err;

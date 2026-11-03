@@ -1,7 +1,8 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { useAtom } from "jotai";
+import { useAtom, useAtomValue } from "jotai";
 import type { User } from "@/features/user/types";
 import { authAtom } from "@/shared/atoms/authAtom";
+import { expandLayoutAtom } from "@/shared/atoms/expandLayoutAtom";
 import { sidebarOpenAtom } from "@/shared/atoms/sidebarAtom";
 import { AppSidebar } from "@/shared/components/AppSidebar";
 import {
@@ -12,6 +13,7 @@ import { NavBar } from "@/shared/components/NavBar";
 import { api } from "@/shared/lib/api";
 import { safeFetch } from "@/shared/lib/safeFetch";
 import { store } from "@/shared/lib/store";
+import { cn } from "@/shared/lib/utils";
 
 export const Route = createFileRoute("/admin")({
   beforeLoad: async ({ location }) => {
@@ -41,6 +43,7 @@ export const Route = createFileRoute("/admin")({
 
 function RouteComponent() {
   const [open, setOpen] = useAtom(sidebarOpenAtom);
+  const expandLayout = useAtomValue(expandLayoutAtom);
 
   return (
     <AnimatedSidebarProvider open={open} onOpenChange={setOpen}>
@@ -62,7 +65,12 @@ function RouteComponent() {
           <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background pointer-events-none -z-10" />
 
           {/* Content */}
-          <div className="relative z-10">
+          <div
+            className={cn(
+              "relative z-10 transition-all mx-auto",
+              expandLayout === "true" ? "max-w-full" : "max-w-7xl",
+            )}
+          >
             <Outlet />
           </div>
 
