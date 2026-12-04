@@ -28,8 +28,6 @@ export function UserMenu() {
   const navigate = useNavigate();
   const [auth, setAuth] = useAtom(authAtom);
 
-  console.log("auth", auth);
-
   const handleLogout = async () => {
     const { error } = await safeFetch(
       api.post("auth/logout", { credentials: "include" }).json(),
@@ -50,8 +48,6 @@ export function UserMenu() {
   const avatarUrl = auth?.avatar
     ? `${import.meta.env.VITE_BACKEND_URL}${auth.avatar}`
     : "";
-
-  console.log("avatarUrl", avatarUrl);
 
   return (
     <DropdownMenu>

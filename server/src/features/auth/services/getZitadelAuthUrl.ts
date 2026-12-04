@@ -30,9 +30,6 @@ export const getZitadelAuthUrl = async () => {
     state,
   }
 
-  // console.log('serverMetadata', config.serverMetadata())
-  // console.log('supportsPKCE', config.serverMetadata().supportsPKCE())
-
   // if (!config.serverMetadata().supportsPKCE()) {
   //   parameters.state = client.randomState()
   //   parameters.nonche = client.randomNonce()
@@ -41,8 +38,6 @@ export const getZitadelAuthUrl = async () => {
   const redirectTo = client.buildAuthorizationUrl(config, parameters)
 
   await redis.setex(`oauth:${parameters.state}:code_verifier`, 10 * 60, code_verifier)
-
-  console.log('redirectTo', redirectTo)
 
   // return c.json({ parameters })
   return redirectTo
