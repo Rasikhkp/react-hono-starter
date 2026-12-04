@@ -1,10 +1,11 @@
 import { db } from "@/db/database";
 import { AppError, ERROR_TYPES } from "@/lib/error";
+import { toPermissionJson } from "@/lib/permissions";
 
 type CreateRole = {
   name: string;
   description?: string | null;
-  permissionIds?: string[];
+  permissions?: string[];
 };
 
 export const createRole = async (input: CreateRole) => {
@@ -17,20 +18,9 @@ export const createRole = async (input: CreateRole) => {
         id: newRoleId,
         name: input.name,
         description: input.description?.trim() || null,
+        permissions: toPermissionJson(input.permissions ?? []),
       })
       .execute();
-
-    if (input.permissionIds && input.permissionIds.length > 0) {
-      await db
-        .insertInto("role_permissions")
-        .values(
-          input.permissionIds.map((permissionId) => ({
-            roleId: newRoleId,
-            permissionId,
-          }))
-        )
-        .execute();
-    }
   } catch (err: any) {
     if (err.code === "ER_DUP_ENTRY") {
       throw new AppError(

@@ -1,13 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { useAtomValue } from "jotai";
-import { CreateRoleDialog } from "@/features/role/components/CreateRoleDialog";
+import { useSetAtom } from "jotai";
+import { Plus } from "lucide-react";
+import { roleDialogAtom } from "@/features/role/atoms/roleAtoms";
 import { DeleteRoleDialog } from "@/features/role/components/DeleteRoleDialog";
-import { EditRoleDialog } from "@/features/role/components/EditRoleDialog";
+import { RoleDialog } from "@/features/role/components/RoleDialog";
 import { RolesPanel } from "@/features/role/components/RolesPanel";
 import type { Role } from "@/features/role/types";
-import { authAtom } from "@/shared/atoms/authAtom";
 import { RequirePermission } from "@/shared/components/errors/RequirePermission";
+import { Button } from "@/shared/components/ui/button";
+import { usePermission } from "@/shared/hooks/usePermission";
 import { useUpdateBreadcrumbs } from "@/shared/hooks/useUpdateBreadcrumbs";
 import { api } from "@/shared/lib/api";
 
@@ -21,7 +23,9 @@ function RouteComponent() {
     { name: "Roles", url: "/admin/roles" },
   ]);
 
-  const auth = useAtomValue(authAtom);
+  const setRoleDialog = useSetAtom(roleDialogAtom);
+  const { hasPermission } = usePermission();
+  const canCreateRole = hasPermission("roles:create");
 
   const rolesQuery = useQuery({
     queryKey: ["roles"],
@@ -32,32 +36,30 @@ function RouteComponent() {
   });
 
   const roles = rolesQuery.data?.data ?? [];
-  const canCreateRole = auth?.permissions?.includes("roles:create") ?? false;
-  const canCreatePermission =
-    auth?.permissions?.includes("permissions:create") ?? false;
-  const canDeletePermission =
-    auth?.permissions?.includes("permissions:delete") ?? false;
-  const canUpdate = auth?.permissions?.includes("roles:update") ?? false;
-  const canDelete = auth?.permissions?.includes("roles:delete") ?? false;
 
   return (
     <RequirePermission permission="roles:read">
       <div className="mb-5 flex items-center justify-between gap-3">
-        <div className="min-w-0 text-3xl font-bold">Role Management</div>
-        {canCreateRole && <CreateRoleDialog />}
+        <div className="min-w-0 text-3xl font-bold">Roles</div>
+        {canCreateRole && (
+          <Button
+            onClick={() =>
+              setRoleDialog({ open: true, mode: "create", role: null })
+            }
+          >
+            <Plus />
+            Create Role
+          </Button>
+        )}
       </div>
 
       <RolesPanel
         roles={roles}
         isLoading={rolesQuery.isLoading}
         isError={rolesQuery.isError}
-        canCreatePermission={canCreatePermission}
-        canDeletePermission={canDeletePermission}
-        canUpdate={canUpdate}
-        canDelete={canDelete}
       />
 
-      <EditRoleDialog />
+      <RoleDialog />
       <DeleteRoleDialog />
     </RequirePermission>
   );

@@ -6,5 +6,5 @@ export const updateRoleSchema = type({
     message: "Name must be at least 2 characters",
   }),
   description: type("string | null"),
-  "permissionIds?": type("string.uuid.v7[]"),
+  "permissions?": type("string[]"),
 });

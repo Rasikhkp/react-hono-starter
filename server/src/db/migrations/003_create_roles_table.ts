@@ -7,6 +7,9 @@ export async function up(db: Kysely<any>): Promise<void> {
     .addColumn("id", "varchar(36)", (col) => col.primaryKey().notNull())
     .addColumn("name", "varchar(50)", (col) => col.notNull().unique())
     .addColumn("description", "varchar(255)")
+    .addColumn("permissions", "json", (col) =>
+      col.notNull().defaultTo(sql`(json_array())`)
+    )
     .addColumn("createdAt", "timestamp", (col) =>
       col.defaultTo(sql`CURRENT_TIMESTAMP`)
     )

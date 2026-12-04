@@ -397,7 +397,7 @@
                 "properties": {
                   "name": { "type": "string", "minLength": 2 },
                   "description": { "type": "string", "nullable": true },
-                  "permissionIds": { "type": "array", "items": { "type": "string" } }
+                  "permissions": { "type": "array", "items": { "type": "string" } }
                 },
                 "required": ["name", "description"]
               }
@@ -440,7 +440,7 @@
                 "properties": {
                   "name": { "type": "string", "minLength": 2 },
                   "description": { "type": "string", "nullable": true },
-                  "permissionIds": { "type": "array", "items": { "type": "string" } }
+                  "permissions": { "type": "array", "items": { "type": "string" } }
                 },
                 "required": ["name", "description"]
               }
@@ -471,51 +471,11 @@
     "/api/permissions": {
       "get": {
         "tags": ["Permissions"],
-        "summary": "List all permissions",
+        "summary": "List permissions",
+        "description": "Returns the fixed permission catalog.",
         "security": [{ "cookieAuth": [] }],
         "responses": {
           "200": { "description": "List of permissions", "content": { "application/json": { "schema": { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Permission" } } } } } } }
-        }
-      },
-      "post": {
-        "tags": ["Permissions"],
-        "summary": "Create a permission",
-        "security": [{ "cookieAuth": [] }],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "name": { "type": "string", "minLength": 2 },
-                  "resource": { "type": "string", "minLength": 1 },
-                  "action": { "type": "string", "minLength": 1 }
-                },
-                "required": ["name", "resource", "action"]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": { "description": "Permission created" },
-          "400": { "description": "Validation error" },
-          "409": { "description": "Permission name already exists" }
-        }
-      }
-    },
-    "/api/permissions/{id}": {
-      "delete": {
-        "tags": ["Permissions"],
-        "summary": "Delete a permission",
-        "security": [{ "cookieAuth": [] }],
-        "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "200": { "description": "Permission deleted" },
-          "404": { "description": "Permission not found" },
-          "409": { "description": "Permission is assigned to a role" }
         }
       }
     }
@@ -568,12 +528,10 @@
       "Permission": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" },
           "name": { "type": "string" },
           "resource": { "type": "string" },
           "action": { "type": "string" },
-          "createdAt": { "type": "string", "format": "date-time", "nullable": true },
-          "updatedAt": { "type": "string", "format": "date-time", "nullable": true }
+          "description": { "type": "string" }
         }
       },
       "RoleInfo": {

@@ -1,5 +1,5 @@
 export type MatrixPermission = {
-  id: string;
+  name: string;
   resource: string;
   action: string;
 };
@@ -16,7 +16,7 @@ export function buildActionColumns(permissions: MatrixPermission[]): string[] {
 export type MatrixRowCell = {
   action: string;
   exists: boolean;
-  permissionId: string | null;
+  name: string | null;
 };
 
 export type MatrixRow = {
@@ -32,9 +32,9 @@ export function buildRows(
   for (const p of permissions) {
     const actions = byResource.get(p.resource);
     if (actions) {
-      actions.set(p.action, p.id);
+      actions.set(p.action, p.name);
     } else {
-      byResource.set(p.resource, new Map([[p.action, p.id]]));
+      byResource.set(p.resource, new Map([[p.action, p.name]]));
     }
   }
 
@@ -45,10 +45,10 @@ export function buildRows(
   return resourceEntries.map(([resource, actions]) => ({
     resource,
     cells: columns.map((action) => {
-      const permissionId = actions.get(action);
-      return permissionId
-        ? { action, exists: true, permissionId }
-        : { action, exists: false, permissionId: null };
+      const name = actions.get(action);
+      return name
+        ? { action, exists: true, name }
+        : { action, exists: false, name: null };
     }),
   }));
 }
@@ -58,25 +58,21 @@ export function rowGrantedActions(
   granted: Set<string>,
 ): string[] {
   return row.cells
-    .filter((c) => c.exists && c.permissionId && granted.has(c.permissionId))
+    .filter((c) => c.exists && c.name && granted.has(c.name))
     .map((c) => c.action);
 }
 
 export function rowActionCount(row: MatrixRow, granted: Set<string>): number {
-  return row.cells.filter(
-    (c) => c.exists && c.permissionId && granted.has(c.permissionId),
-  ).length;
+  return row.cells.filter((c) => c.exists && c.name && granted.has(c.name))
+    .length;
 }
 
-export function toggleGranted(
-  granted: Set<string>,
-  permissionId: string,
-): Set<string> {
+export function toggleGranted(granted: Set<string>, name: string): Set<string> {
   const next = new Set(granted);
-  if (next.has(permissionId)) {
-    next.delete(permissionId);
+  if (next.has(name)) {
+    next.delete(name);
   } else {
-    next.add(permissionId);
+    next.add(name);
   }
   return next;
 }
@@ -88,11 +84,11 @@ export function toggleRow(
 ): Set<string> {
   const next = new Set(granted);
   for (const cell of row.cells) {
-    if (cell.exists && cell.permissionId) {
+    if (cell.exists && cell.name) {
       if (checked) {
-        next.add(cell.permissionId);
+        next.add(cell.name);
       } else {
-        next.delete(cell.permissionId);
+        next.delete(cell.name);
       }
     }
   }
@@ -117,8 +113,8 @@ export function isRowIndeterminate(
 function collectRowIds(row: MatrixRow): string[] {
   const rowIds: string[] = [];
   for (const cell of row.cells) {
-    if (cell.exists && cell.permissionId) {
-      rowIds.push(cell.permissionId);
+    if (cell.exists && cell.name) {
+      rowIds.push(cell.name);
     }
   }
   return rowIds;

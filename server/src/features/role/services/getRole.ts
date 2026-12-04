@@ -1,5 +1,6 @@
 import { db } from "@/db/database";
 import { AppError, ERROR_TYPES } from "@/lib/error";
+import { resolvePermissions } from "@/lib/permissions";
 
 export const getRole = async (id: string) => {
   const role = await db
@@ -12,17 +13,5 @@ export const getRole = async (id: string) => {
     throw new AppError(ERROR_TYPES.NOT_FOUND, "Role not found", 404);
   }
 
-  const permissions = await db
-    .selectFrom("role_permissions")
-    .innerJoin("permissions", "permissions.id", "role_permissions.permissionId")
-    .select([
-      "permissions.id",
-      "permissions.name",
-      "permissions.resource",
-      "permissions.action",
-    ])
-    .where("role_permissions.roleId", "=", id)
-    .execute();
-
-  return { ...role, permissions };
+  return { ...role, permissions: resolvePermissions(role.permissions) };
 };

@@ -9,6 +9,18 @@ export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
   ? ColumnType<S, I | undefined, U>
   : ColumnType<T, T | undefined, T>;
 
+export type Json = ColumnType<JsonValue, string, string>;
+
+export type JsonArray = JsonValue[];
+
+export type JsonObject = {
+  [x: string]: JsonValue | undefined;
+};
+
+export type JsonPrimitive = boolean | number | string | null;
+
+export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
+
 export interface AuthRateLimit {
   bucket: string;
   count: number;
@@ -24,15 +36,6 @@ export interface JwtDenylist {
   userId: string;
 }
 
-export interface Permission {
-  action: string;
-  createdAt: Generated<Date | null>;
-  id: string;
-  name: string;
-  resource: string;
-  updatedAt: Generated<Date | null>;
-}
-
 export interface RefreshToken {
   createdAt: Generated<Date | null>;
   expiresAt: Date;
@@ -43,16 +46,12 @@ export interface RefreshToken {
   userId: string;
 }
 
-export interface RolePermission {
-  permissionId: string;
-  roleId: string;
-}
-
 export interface Role {
   createdAt: Generated<Date | null>;
   description: string | null;
   id: string;
   name: string;
+  permissions: Generated<Json>;
   updatedAt: Generated<Date | null>;
 }
 
@@ -77,9 +76,7 @@ export interface User {
 export interface DB {
   auth_rate_limits: AuthRateLimit;
   jwt_denylist: JwtDenylist;
-  permissions: Permission;
   refresh_tokens: RefreshToken;
-  role_permissions: RolePermission;
   roles: Role;
   user_roles: UserRole;
   users: User;

@@ -1,4 +1,5 @@
 import { db } from "@/db/database";
+import { resolvePermissions } from "@/lib/permissions";
 
 export const getRoles = async () => {
   const roles = await db
@@ -6,41 +7,6 @@ export const getRoles = async () => {
     .selectAll()
     .orderBy("name", "asc")
     .execute();
-
-  const rolePermissions = await db
-    .selectFrom("role_permissions")
-    .innerJoin("permissions", "permissions.id", "role_permissions.permissionId")
-    .select([
-      "role_permissions.roleId",
-      "permissions.id as permissionId",
-      "permissions.name as permissionName",
-      "permissions.resource as permissionResource",
-      "permissions.action as permissionAction",
-    ])
-    .execute();
-
-  const rolePermissionsMap = new Map<
-    string,
-    {
-      id: string;
-      name: string;
-      resource: string;
-      action: string;
-    }[]
-  >();
-
-  for (const rolePermission of rolePermissions) {
-    const permissions = rolePermissionsMap.get(rolePermission.roleId) ?? [];
-
-    permissions.push({
-      id: rolePermission.permissionId,
-      name: rolePermission.permissionName,
-      resource: rolePermission.permissionResource,
-      action: rolePermission.permissionAction,
-    });
-
-    rolePermissionsMap.set(rolePermission.roleId, permissions);
-  }
 
   const roleMemberCounts = await db
     .selectFrom("user_roles")
@@ -57,6 +23,6 @@ export const getRoles = async () => {
   return roles.map((role) => ({
     ...role,
     memberCount: memberCountMap.get(role.id) ?? 0,
-    permissions: rolePermissionsMap.get(role.id) ?? [],
+    permissions: resolvePermissions(role.permissions),
   }));
 };

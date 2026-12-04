@@ -13,11 +13,11 @@ export type Role = {
 export type CreateRole = {
   name: string;
   description?: string;
-  permissionIds: string[];
+  permissions: string[];
 };
 
 export type EditRole = {
   name: string;
   description?: string;
-  permissionIds: string[];
+  permissions: string[];
 };

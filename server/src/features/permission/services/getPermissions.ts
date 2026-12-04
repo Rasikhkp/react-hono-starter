@@ -1,10 +1,3 @@
-import { db } from "@/db/database";
+import { PERMISSIONS } from "@/lib/permissions";
 
-export const getPermissions = async () => {
-  return await db
-    .selectFrom("permissions")
-    .selectAll()
-    .orderBy("resource", "asc")
-    .orderBy("action", "asc")
-    .execute();
-};
+export const getPermissions = () => PERMISSIONS;

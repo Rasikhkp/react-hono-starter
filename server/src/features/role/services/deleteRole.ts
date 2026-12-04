@@ -16,8 +16,6 @@ export const deleteRole = async ({ id }: { id: string }) => {
     );
   }
 
-  await db.deleteFrom("role_permissions").where("roleId", "=", id).execute();
-
   const result = await db
     .deleteFrom("roles")
     .where("id", "=", id)

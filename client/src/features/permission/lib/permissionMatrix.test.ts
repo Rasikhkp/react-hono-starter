@@ -20,11 +20,11 @@ function findRow(rows: MatrixRow[], resource: string): MatrixRow {
 }
 
 const permissions: MatrixPermission[] = [
-  { id: "p1", resource: "users", action: "read" },
-  { id: "p2", resource: "users", action: "create" },
-  { id: "p3", resource: "users", action: "update" },
-  { id: "p4", resource: "roles", action: "read" },
-  { id: "p5", resource: "roles", action: "archive" },
+  { name: "p1", resource: "users", action: "read" },
+  { name: "p2", resource: "users", action: "create" },
+  { name: "p3", resource: "users", action: "update" },
+  { name: "p4", resource: "roles", action: "read" },
+  { name: "p5", resource: "roles", action: "archive" },
 ];
 
 describe("permissionMatrix", () => {
@@ -53,7 +53,7 @@ describe("permissionMatrix", () => {
     expect(users.cells[3]).toEqual({
       action: "archive",
       exists: false,
-      permissionId: null,
+      name: null,
     });
   });
 

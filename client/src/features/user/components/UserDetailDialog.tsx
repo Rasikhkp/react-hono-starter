@@ -54,7 +54,7 @@ export function UserDetailDialog() {
       for (const role of roles) {
         if (userRoleIdsSet.has(role.id)) {
           for (const perm of role.permissions) {
-            perms.set(perm.id, perm);
+            perms.set(perm.name, perm);
           }
         }
       }
@@ -164,7 +164,7 @@ export function UserDetailDialog() {
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
                             {perms.map((perm) => (
                               <div
-                                key={perm.id}
+                                key={perm.name}
                                 className="flex items-center gap-2 text-sm text-muted-foreground"
                               >
                                 <Check className="size-3.5 text-emerald-500 shrink-0" />
