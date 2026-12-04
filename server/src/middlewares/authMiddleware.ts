@@ -1,10 +1,11 @@
 import type { Context, Next } from "hono";
 import { getCookie } from "hono/cookie";
-import { ACCESS_TOKEN_COOKIE } from "@/lib/cookie";
-import { verifyAccessToken } from "../lib/jwt";
-import { AppError, ERROR_TYPES } from "../lib/error";
 import { getSessionUser } from "@/features/auth/services/getSessionUser";
+import { ACCESS_TOKEN_COOKIE } from "@/lib/cookie";
 import { assertAccountAllowed } from "@/lib/authUser";
+import { AppError, ERROR_TYPES } from "@/lib/error";
+import { readAccessTokenClaims, verifyAccessToken } from "@/lib/jwt";
+import { assertAccessTokenNotDenied } from "@/lib/jwtDenylist";
 
 export const authMiddleware = async (c: Context, next: Next) => {
   const token = getCookie(c, ACCESS_TOKEN_COOKIE);
@@ -14,14 +15,20 @@ export const authMiddleware = async (c: Context, next: Next) => {
   }
 
   try {
-    const payload = await verifyAccessToken(token);
-    const userId = payload.payload.sub;
+    const verified = await verifyAccessToken(token);
+    const claims = readAccessTokenClaims(verified.payload);
 
-    if (!userId) {
+    if (!claims) {
       throw new AppError(ERROR_TYPES.UNAUTHORIZED, "Invalid access token", 401);
     }
 
-    const authUser = await getSessionUser(userId);
+    await assertAccessTokenNotDenied({
+      jti: claims.jti,
+      sub: claims.sub,
+      iat: claims.iat,
+    });
+
+    const authUser = await getSessionUser(claims.sub);
 
     if (!authUser) {
       throw new AppError(ERROR_TYPES.UNAUTHORIZED, "User not found", 401);
@@ -40,7 +47,7 @@ export const authMiddleware = async (c: Context, next: Next) => {
     throw new AppError(
       ERROR_TYPES.UNAUTHORIZED,
       "Invalid or expired access token",
-      401
+      401,
     );
   }
 };

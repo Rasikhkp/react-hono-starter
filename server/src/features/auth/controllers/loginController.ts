@@ -1,23 +1,51 @@
-import { Context } from "hono";
-import { setCookie } from "hono/cookie";
+import type { Context } from "hono";
+import { setAuthCookies } from "@/lib/cookie";
+import { AppError, ERROR_TYPES } from "@/lib/error";
+import { normalizeEmail } from "@/lib/email";
 import {
-  ACCESS_TOKEN_COOKIE,
-  cookieOptions,
-  REFRESH_TOKEN_COOKIE,
-} from "@/lib/cookie";
+  LOGIN_EMAIL_LIMIT,
+  LOGIN_IP_LIMIT,
+  assertNotRateLimited,
+  getClientIp,
+  incrementRateLimit,
+  loginEmailBucket,
+  loginIpBucket,
+  resetRateLimit,
+} from "@/lib/rateLimit";
+import { validateData } from "@/lib/validateData";
 import { signInSchema } from "../schemas/signInSchema";
 import { login } from "../services/login";
-import { validateData } from "@/lib/validateData";
 
 export const loginController = async (c: Context) => {
-  const body = await c.req.json()
+  const body = await c.req.json();
   const validated = validateData(body, signInSchema);
+  const email = normalizeEmail(validated.email);
+  const ip = getClientIp(c.req.raw.headers);
+  const emailBucket = await loginEmailBucket(email);
+  const ipBucket = loginIpBucket(ip);
 
-  const result = await login(validated);
+  await assertNotRateLimited(emailBucket, LOGIN_EMAIL_LIMIT);
+  await assertNotRateLimited(ipBucket, LOGIN_IP_LIMIT);
 
-  setCookie(c, ACCESS_TOKEN_COOKIE, result.accessToken, cookieOptions)
-  setCookie(c, REFRESH_TOKEN_COOKIE, result.refreshToken, cookieOptions)
+  try {
+    const result = await login({
+      email,
+      password: validated.password,
+    });
 
-  return c.json({ data: result.user });
-}
+    await resetRateLimit(emailBucket);
+    setAuthCookies(c, result);
 
+    return c.json({ data: result.user });
+  } catch (error) {
+    if (
+      error instanceof AppError &&
+      error.code === ERROR_TYPES.UNAUTHORIZED
+    ) {
+      await incrementRateLimit(emailBucket);
+      await incrementRateLimit(ipBucket);
+    }
+
+    throw error;
+  }
+};

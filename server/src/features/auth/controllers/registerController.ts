@@ -1,22 +1,16 @@
-import { Context } from "hono";
-import { signUpSchema } from "../schemas/signUpSchema";
-import { setCookie } from "hono/cookie";
-import {
-  ACCESS_TOKEN_COOKIE,
-  cookieOptions,
-  REFRESH_TOKEN_COOKIE,
-} from "@/lib/cookie";
-import { register } from "../services/register";
+import type { Context } from "hono";
+import { setAuthCookies } from "@/lib/cookie";
 import { validateData } from "@/lib/validateData";
+import { signUpSchema } from "../schemas/signUpSchema";
+import { register } from "../services/register";
 
 export const registerController = async (c: Context) => {
   const body = await c.req.json();
-  const validated = validateData(body, signUpSchema)
+  const validated = validateData(body, signUpSchema);
 
   const data = await register(validated);
 
-  setCookie(c, ACCESS_TOKEN_COOKIE, data.accessToken, cookieOptions)
-  setCookie(c, REFRESH_TOKEN_COOKIE, data.refreshToken, cookieOptions)
+  setAuthCookies(c, data);
 
   return c.json({ data: data.user });
-}
+};

@@ -9,6 +9,21 @@ export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
   ? ColumnType<S, I | undefined, U>
   : ColumnType<T, T | undefined, T>;
 
+export interface AuthRateLimit {
+  bucket: string;
+  count: number;
+  windowStartedAt: Date;
+}
+
+export interface JwtDenylist {
+  createdAt: Generated<Date | null>;
+  expiresAt: Date;
+  id: string;
+  jti: string | null;
+  revokedBefore: Date | null;
+  userId: string;
+}
+
 export interface Permission {
   action: string;
   createdAt: Generated<Date | null>;
@@ -60,6 +75,8 @@ export interface User {
 }
 
 export interface DB {
+  auth_rate_limits: AuthRateLimit;
+  jwt_denylist: JwtDenylist;
   permissions: Permission;
   refresh_tokens: RefreshToken;
   role_permissions: RolePermission;

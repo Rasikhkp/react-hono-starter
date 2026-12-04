@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 
+import { safeInternalRedirect } from "@/features/auth/lib/safeRedirect";
 import type { User } from "@/features/user/types";
 import { authAtom } from "@/shared/atoms/authAtom";
 import { Button } from "@/shared/components/ui/button";
@@ -50,11 +51,8 @@ export function GoogleSignInButton({ redirectTo }: GoogleSignInButtonProps) {
 
         store.set(authAtom, data?.data);
 
-        if (redirectTo.startsWith("http")) {
-          window.location.assign(redirectTo);
-        } else {
-          navigate({ to: redirectTo });
-        }
+        const destination = safeInternalRedirect(redirectTo) ?? "/admin";
+        navigate({ to: destination });
       } finally {
         setIsLoading(false);
       }

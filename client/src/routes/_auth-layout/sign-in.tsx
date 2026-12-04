@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { type } from "arktype";
 import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
 import { SignInForm } from "@/features/auth/components/SignInForm";
 import { ZitadelSignInButton } from "@/features/auth/components/ZitadelSignInButton";
+import { safeInternalRedirect } from "@/features/auth/lib/safeRedirect";
 import {
   Card,
   CardContent,
@@ -14,7 +14,10 @@ import { FieldDescription } from "@/shared/components/ui/field";
 import { Separator } from "@/shared/components/ui/separator";
 
 export const Route = createFileRoute("/_auth-layout/sign-in")({
-  validateSearch: type({ redirect: "string?" }),
+  validateSearch: (search: Record<string, unknown>): { redirect?: string } => {
+    const redirect = safeInternalRedirect(search.redirect);
+    return redirect ? { redirect } : {};
+  },
   component: RouteComponent,
 });
 

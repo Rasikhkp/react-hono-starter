@@ -1,5 +1,8 @@
 import { db } from "@/db/database";
+import { revokeRefreshTokensForUser } from "@/features/auth/services/revokeRefreshTokensForUser";
+import { normalizeEmail } from "@/lib/email";
 import { AppError, ERROR_TYPES } from "@/lib/error";
+import { denylistAccessTokensForUser } from "@/lib/jwtDenylist";
 import { hashPassword } from "@/lib/password";
 
 type EditUser = {
@@ -13,7 +16,11 @@ type EditUser = {
 }
 
 export const editUser = async (input: EditUser) => {
-  const user = await db.selectFrom('users').select(['id']).where('id', '=', input.id).executeTakeFirst()
+  const user = await db
+    .selectFrom("users")
+    .select(["id", "isActive"])
+    .where("id", "=", input.id)
+    .executeTakeFirst();
 
   if (!user) {
     throw new AppError(
@@ -29,9 +36,11 @@ export const editUser = async (input: EditUser) => {
     newHashedPassword = await hashPassword(input.password);
   }
 
+  const deactivated = Boolean(user.isActive) && !input.isActive;
+
   const updatedUserData = {
     name: input.name,
-    email: input.email,
+    email: normalizeEmail(input.email),
     isActive: input.isActive ? 1 : 0,
     isEmailVerified: input.isEmailVerified ? 1 : 0,
     ...(newHashedPassword && { password: newHashedPassword }),
@@ -58,5 +67,10 @@ export const editUser = async (input: EditUser) => {
         })))
         .execute()
     }
+  }
+
+  if (newHashedPassword || deactivated) {
+    await revokeRefreshTokensForUser(user.id);
+    await denylistAccessTokensForUser(user.id);
   }
 }

@@ -1,12 +1,9 @@
 import { OAuth2Client } from "google-auth-library";
 import { db } from "@/db/database";
 import { env } from "@/config/env";
+import { normalizeEmail } from "@/lib/email";
 import { AppError, ERROR_TYPES } from "@/lib/error";
 import { createAuthSession } from "./createAuthSession";
-
-function normalizeEmail(email: string): string {
-  return email.trim().toLowerCase();
-}
 
 export const signInWithGoogle = async (code: string) => {
   const oauth2Client = new OAuth2Client({

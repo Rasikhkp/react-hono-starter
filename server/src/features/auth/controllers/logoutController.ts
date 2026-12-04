@@ -1,23 +1,40 @@
-import { Context } from "hono";
-import { deleteCookie, getCookie } from "hono/cookie";
+import type { Context } from "hono";
+import { getCookie } from "hono/cookie";
 import {
   ACCESS_TOKEN_COOKIE,
-  cookieOptions,
   REFRESH_TOKEN_COOKIE,
+  clearAuthCookies,
 } from "@/lib/cookie";
+import { denylistAccessToken } from "@/lib/jwtDenylist";
+import { readAccessTokenClaims, verifyAccessToken } from "@/lib/jwt";
 import { logout } from "../services/logout";
 
 export const logoutController = async (c: Context) => {
+  const accessToken = getCookie(c, ACCESS_TOKEN_COOKIE);
   const refreshToken = getCookie(c, REFRESH_TOKEN_COOKIE);
 
-  if (refreshToken) {
-    await logout(refreshToken)
+  if (accessToken) {
+    try {
+      const verified = await verifyAccessToken(accessToken);
+      const claims = readAccessTokenClaims(verified.payload);
+
+      if (claims) {
+        await denylistAccessToken({
+          jti: claims.jti,
+          userId: claims.sub,
+          expiresAt: claims.exp ? new Date(claims.exp * 1000) : undefined,
+        });
+      }
+    } catch {
+      // Access token may already be expired; still clear cookies and refresh.
+    }
   }
 
-  deleteCookie(c, ACCESS_TOKEN_COOKIE, cookieOptions)
-  deleteCookie(c, REFRESH_TOKEN_COOKIE, cookieOptions)
+  if (refreshToken) {
+    await logout(refreshToken);
+  }
 
-  return c.json({ data: null })
-}
+  clearAuthCookies(c);
 
-
+  return c.json({ data: null });
+};

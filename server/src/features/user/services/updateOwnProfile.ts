@@ -1,11 +1,10 @@
 import { db } from "@/db/database";
 import { getSessionUser } from "@/features/auth/services/getSessionUser";
+import { revokeRefreshTokensForUser } from "@/features/auth/services/revokeRefreshTokensForUser";
+import { normalizeEmail } from "@/lib/email";
 import { AppError, ERROR_TYPES } from "@/lib/error";
+import { denylistAccessTokensForUser } from "@/lib/jwtDenylist";
 import { hashPassword, verifyPassword } from "@/lib/password";
-
-function normalizeEmail(email: string): string {
-  return email.trim().toLowerCase();
-}
 
 type UpdateOwnProfileInput = {
   name: string;
@@ -120,11 +119,19 @@ export const updateOwnProfile = async (
     .where("id", "=", userId)
     .execute();
 
+  if (newHashedPassword) {
+    await revokeRefreshTokensForUser(userId);
+    await denylistAccessTokensForUser(userId);
+  }
+
   const sessionUser = await getSessionUser(userId);
 
   if (!sessionUser) {
     throw new AppError(ERROR_TYPES.NOT_FOUND, "User not found", 404);
   }
 
-  return sessionUser;
+  return {
+    user: sessionUser,
+    passwordChanged: Boolean(newHashedPassword),
+  };
 };

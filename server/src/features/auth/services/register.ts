@@ -1,4 +1,5 @@
 import { db } from "@/db/database";
+import { normalizeEmail } from "@/lib/email";
 import { hashPassword } from "@/lib/password";
 import { AppError, ERROR_TYPES } from "@/lib/error";
 import { createAuthSession } from "./createAuthSession";
@@ -16,7 +17,7 @@ export const register = async (input: {
       .insertInto("users")
       .values({
         id: newUserId,
-        email: input.email,
+        email: normalizeEmail(input.email),
         name: input.name,
         password: hashedPassword,
       })

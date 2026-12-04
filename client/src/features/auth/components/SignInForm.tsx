@@ -5,6 +5,7 @@ import { Button } from "@/shared/components/ui/button";
 import { FieldGroup } from "@/shared/components/ui/field";
 import { toastManager } from "@/shared/components/ui/toast";
 import { api } from "@/shared/lib/api";
+import { getDisplayErrorMessage } from "@/shared/lib/error";
 import { useAppForm } from "@/shared/lib/form";
 import { safeFetch } from "@/shared/lib/safeFetch";
 import { store } from "@/shared/lib/store";
@@ -39,14 +40,22 @@ export const SignInForm = () => {
       if (error) {
         toastManager.add({
           type: "error",
-          description: error.message,
+          description: getDisplayErrorMessage(error),
           title: "Error occured",
         });
-      } else {
-        store.set(authAtom, data?.data);
-
-        navigate({ to: redirect });
+        return;
       }
+
+      if (data?.data) {
+        store.set(authAtom, data.data);
+      }
+
+      if (redirect) {
+        window.location.assign(redirect);
+        return;
+      }
+
+      navigate({ to: "/admin" });
     },
   });
 

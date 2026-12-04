@@ -1,5 +1,7 @@
 import type { Context } from "hono";
 import { db } from "@/db/database";
+import { createAuthSession } from "@/features/auth/services/createAuthSession";
+import { setAuthCookies } from "@/lib/cookie";
 import { saveFile, deleteFile } from "@/lib/file";
 import { validateData } from "@/lib/validateData";
 import { updateProfileSchema } from "../schemas/updateProfileSchema";
@@ -53,5 +55,11 @@ export const updateProfileController = async (c: Context) => {
     await deleteFile(relativePath);
   }
 
-  return c.json({ data: updated });
+  if (updated.passwordChanged) {
+    const session = await createAuthSession(userId);
+    setAuthCookies(c, session);
+    return c.json({ data: session.user });
+  }
+
+  return c.json({ data: updated.user });
 };

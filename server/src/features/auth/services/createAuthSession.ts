@@ -1,5 +1,6 @@
 import { add } from "date-fns";
 import { db } from "@/db/database";
+import { REFRESH_TOKEN_TTL_DAYS } from "@/lib/authTokens";
 import { AppError, ERROR_TYPES } from "@/lib/error";
 import { hashToken } from "@/lib/hash";
 import { signAccessToken } from "@/lib/jwt";
@@ -25,7 +26,7 @@ export async function createAuthSession(userId: string) {
       id: Bun.randomUUIDv7(),
       userId: user.id,
       tokenHash,
-      expiresAt: add(new Date(), { days: 7 }),
+      expiresAt: add(new Date(), { days: REFRESH_TOKEN_TTL_DAYS }),
     })
     .execute();
 

@@ -1,5 +1,51 @@
 import ky from "ky";
+import { authAtom } from "@/shared/atoms/authAtom";
+import { store } from "@/shared/lib/store";
 import { safeFetch } from "./safeFetch";
+
+let refreshPromise: Promise<boolean> | null = null;
+
+function shouldAttemptRefresh(
+  url: string,
+  errorType: string,
+  retryCount: number,
+) {
+  if (retryCount !== 0) {
+    return false;
+  }
+
+  if (errorType !== "UNAUTHORIZED") {
+    return false;
+  }
+
+  return !url.includes("/auth/login") && !url.includes("/auth/refresh");
+}
+
+async function refreshSession() {
+  if (!refreshPromise) {
+    refreshPromise = safeFetch(
+      ky
+        .post(`${import.meta.env.VITE_BACKEND_URL}/api/auth/refresh`, {
+          credentials: "include",
+        })
+        .json(),
+    )
+      .then(({ error }) => !error)
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+
+  return refreshPromise;
+}
+
+function clearSessionAndRedirect() {
+  store.set(authAtom, null);
+
+  if (!window.location.pathname.startsWith("/sign-in")) {
+    window.location.replace("/sign-in");
+  }
+}
 
 export const api = ky.create({
   baseUrl: `${import.meta.env.VITE_BACKEND_URL}/api/`,
@@ -12,25 +58,22 @@ export const api = ky.create({
         }>();
 
         if (
-          data.error &&
-          data.error.type === "UNAUTHORIZED" &&
-          !data.data &&
-          retryCount === 0
+          !data.error ||
+          data.data ||
+          !shouldAttemptRefresh(request.url, data.error.type, retryCount)
         ) {
-          const { error } = await safeFetch(
-            ky
-              .post(`${import.meta.env.VITE_BACKEND_URL}/api/auth/refresh`, {
-                credentials: "include",
-              })
-              .json(),
-          );
-
-          if (!error) {
-            return ky.retry({
-              request,
-            });
-          }
+          return;
         }
+
+        const refreshed = await refreshSession();
+
+        if (refreshed) {
+          return ky.retry({
+            request,
+          });
+        }
+
+        clearSessionAndRedirect();
       },
     ],
   },

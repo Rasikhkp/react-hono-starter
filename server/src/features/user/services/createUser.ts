@@ -1,4 +1,5 @@
 import { db } from "@/db/database";
+import { normalizeEmail } from "@/lib/email";
 import { AppError, ERROR_TYPES } from "@/lib/error";
 import { hashPassword } from "@/lib/password";
 
@@ -22,7 +23,7 @@ export const createUser = async (input: CreateUser) => {
       .values({
         id: newUserId,
         name: input.name,
-        email: input.email,
+        email: normalizeEmail(input.email),
         isEmailVerified: input.isEmailVerified ? 1 : 0,
         isActive: input.isActive ? 1 : 0,
         password: hashedPassword

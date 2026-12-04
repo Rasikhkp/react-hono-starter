@@ -1,10 +1,12 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { useAtom, useAtomValue } from "jotai";
+import { safeInternalRedirect } from "@/features/auth/lib/safeRedirect";
 import type { User } from "@/features/user/types";
 import { authAtom } from "@/shared/atoms/authAtom";
 import { expandLayoutAtom } from "@/shared/atoms/expandLayoutAtom";
 import { sidebarOpenAtom } from "@/shared/atoms/sidebarAtom";
 import { AppSidebar } from "@/shared/components/AppSidebar";
+import { NotFoundPage } from "@/shared/components/errors/ErrorPage";
 import {
   AnimatedSidebarInset,
   AnimatedSidebarProvider,
@@ -24,21 +26,20 @@ export const Route = createFileRoute("/admin")({
         api.get("me", { credentials: "include" }).json<{ data: User }>(),
       );
 
-      console.log("data", data);
-
-      if (error && error.type === "UNAUTHORIZED") {
+      if (error || !data?.data) {
         throw redirect({
           to: "/sign-in",
           search: {
-            redirect: location.href,
+            redirect: safeInternalRedirect(location.href),
           },
         });
       }
 
-      store.set(authAtom, data?.data);
+      store.set(authAtom, data.data);
     }
   },
   component: RouteComponent,
+  notFoundComponent: NotFoundPage,
 });
 
 function RouteComponent() {

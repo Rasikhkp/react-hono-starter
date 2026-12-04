@@ -67,7 +67,8 @@
             },
             "content": { "application/json": { "schema": { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/AuthUser" } } } } }
           },
-          "400": { "description": "Invalid credentials or validation error" }
+          "400": { "description": "Invalid credentials or validation error" },
+          "429": { "description": "Too many login attempts" }
         }
       }
     },
@@ -91,7 +92,8 @@
         },
         "responses": {
           "200": { "description": "Tokens refreshed" },
-          "401": { "description": "Invalid or expired refresh token" }
+          "401": { "description": "Invalid or expired refresh token" },
+          "429": { "description": "Too many refresh attempts" }
         }
       }
     },
