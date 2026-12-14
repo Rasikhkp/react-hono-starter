@@ -1,6 +1,6 @@
 import { createPool } from 'mysql2'
-import { Kysely, MysqlDialect, MysqlPool } from 'kysely'
-import { DB } from "./schema"
+import { Kysely, MysqlDialect, type MysqlPool } from 'kysely'
+import type { DB } from "./schema"
 import { env } from '../config/env'
 
 const dialect = new MysqlDialect({

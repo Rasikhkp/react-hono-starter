@@ -28,3 +28,9 @@ Prepare `server/tsconfig.json` for Hono 5 ESM subpath imports (`hono/cookie`, et
 ## Success criteria
 
 - `bun run typecheck` passes.
+
+## Completion (2026-12-14)
+
+- Added ESM/bundler compiler options to `server/tsconfig.json`.
+- Fixed `verbatimModuleSyntax` type-only imports in `database.ts` and `error.ts`.
+- `cd server && bun run typecheck` passes.
