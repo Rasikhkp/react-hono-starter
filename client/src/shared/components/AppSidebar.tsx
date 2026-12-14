@@ -34,7 +34,7 @@ const allMenuItems = [
     permission: "users:read",
   },
   {
-    name: "Roles",
+    name: "Role",
     url: "/admin/roles",
     icon: UsersRoundIcon,
     permission: "roles:read",

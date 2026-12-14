@@ -40,7 +40,7 @@ function RouteComponent() {
   return (
     <RequirePermission permission="roles:read">
       <div className="mb-5 flex items-center justify-between gap-3">
-        <div className="min-w-0 text-3xl font-bold">Roles</div>
+        <div className="min-w-0 text-3xl font-bold">Role Management</div>
         {canCreateRole && (
           <Button
             onClick={() =>
