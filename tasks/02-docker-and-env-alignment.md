@@ -35,3 +35,17 @@ Fix env/compose issues so Docker matches local dev (3001/4001) and DB connectivi
 ## References
 
 - `server/AGENTS.md` (CORS, Google redirect URIs)
+
+## Checklist (task 02)
+
+- [x] `DATABASE_HOST=mysql` in `.env.docker*`; `localhost` in `server/.env.example`
+- [x] Host ports: `SERVER_PUBLISH_PORT` / compose default **4001**; client **3001**; `VITE_BACKEND_URL=http://localhost:4001`
+- [x] In-container `PORT=4000` in docker env (compose maps host 4001 → 4000)
+- [x] Client compose build arg default is a full URL, not a port
+- [x] Example env files: no fake OAuth IDs; JWT generation documented; `cp .env.docker.example .env.docker` documented
+- [x] `server/Dockerfile` → `oven/bun:1.4.5`
+
+## Notes for later tasks
+
+- `server/.env.example` JWT / DB password are empty — copy and fill before first `bun run dev` (arkenv rejects empty `JWT_SECRET`).
+- README still documents 3000/8080 ports until task 17.

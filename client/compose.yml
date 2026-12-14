@@ -6,11 +6,11 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        VITE_BACKEND_URL: ${VITE_BACKEND_URL:-4010}
+        VITE_BACKEND_URL: ${VITE_BACKEND_URL:-http://localhost:4001}
         VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID}
     restart: unless-stopped
     ports:
-      - "${WEB_PUBLISH_PORT:-3010}:80"
+      - "${WEB_PUBLISH_PORT:-3001}:80"
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
       interval: 10s

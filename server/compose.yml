@@ -25,7 +25,7 @@ services:
     env_file:
       - .env.docker
     ports:
-      - "${SERVER_PUBLISH_PORT:-4010}:4000"
+      - "${SERVER_PUBLISH_PORT:-4001}:4000"
     depends_on:
       mysql:
         condition: service_healthy
