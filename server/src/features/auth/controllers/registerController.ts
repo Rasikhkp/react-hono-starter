@@ -5,7 +5,7 @@ import { signUpSchema } from "../schemas/signUpSchema";
 import { register } from "../services/register";
 
 export const registerController = async (c: Context) => {
-  const body = await c.req.json();
+  const body = await c.req.json<unknown>();
   const validated = validateData(body, signUpSchema);
 
   const data = await register(validated);

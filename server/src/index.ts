@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
-import { serveStatic } from "hono/bun";
+import { serveStatic } from "@hono/bun";
 import { Scalar } from "@scalar/hono-api-reference";
 import { env } from "@/config/env";
 import { AppError, ERROR_TYPES } from "./lib/error";
@@ -24,7 +24,7 @@ app.use(
   "/uploads/*",
   serveStatic({
     root: "./uploads",
-    rewriteRequestPath: (path) => {
+    rewriteRequestPath: (path: string) => {
       return path.replace("/uploads", "");
     },
   })

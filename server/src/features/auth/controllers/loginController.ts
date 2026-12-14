@@ -17,7 +17,7 @@ import { signInSchema } from "../schemas/signInSchema";
 import { login } from "../services/login";
 
 export const loginController = async (c: Context) => {
-  const body = await c.req.json();
+  const body = await c.req.json<unknown>();
   const validated = validateData(body, signInSchema);
   const email = normalizeEmail(validated.email);
   const ip = getClientIp(c.req.raw.headers);

@@ -4,7 +4,7 @@ import { createUserSchema } from "../schemas/createUserSchema";
 import { validateData } from "@/lib/validateData";
 
 export const createUserController = async (c: Context) => {
-  const body = await c.req.json()
+  const body = await c.req.json<unknown>();
   const validated = validateData(body, createUserSchema);
 
   await createUser(validated);

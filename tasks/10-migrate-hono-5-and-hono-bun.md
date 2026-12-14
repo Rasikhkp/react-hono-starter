@@ -31,3 +31,13 @@ const body = await c.req.json<unknown>();
 
 - No runtime import errors.
 - Static `/uploads/*` still works.
+
+## Completion notes (2026-12-14)
+
+- Pinned **`hono@5.0.2`**, **`@hono/bun@1.0.1`** — install succeeded without `--force`.
+- `serveStatic` import moved to `@hono/bun`; added explicit `path: string` on `rewriteRequestPath`.
+- All `c.req.json()` call sites use `c.req.json<unknown>()`; `updateRoleController` / `editUserController` guard object spread before `validateData`.
+- `parseListQuery(c.req.query())` — no change required; Hono 5 query typing still compatible with `Record<string, string | undefined>`.
+- `bun run typecheck` — pass.
+- Smoke (`PORT=4011 bun run dev`): `GET /` → 200 `OK`, `GET /api/me` → 401, `GET /docs` → 200.
+- **Residual:** `@scalar/hono-api-reference@^0.12.0` peers `hono ^4.12.5`; runtime/docs OK — defer Scalar bump to task 11 unless needed.

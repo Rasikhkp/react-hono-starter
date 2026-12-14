@@ -5,7 +5,7 @@ import { googleSignInSchema } from "../schemas/googleSignInSchema";
 import { signInWithGoogle } from "../services/googleSignIn";
 
 export const googleSignInController = async (c: Context) => {
-  const body = await c.req.json();
+  const body = await c.req.json<unknown>();
   const validated = validateData(body, googleSignInSchema);
 
   const result = await signInWithGoogle(validated.code);

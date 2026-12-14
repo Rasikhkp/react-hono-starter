@@ -4,9 +4,17 @@ import { updateRoleSchema } from "../schemas/updateRoleSchema";
 import { updateRole } from "../services/updateRole";
 
 export const updateRoleController = async (c: Context) => {
-  const body = await c.req.json();
+  const body = await c.req.json<unknown>();
   const id = c.req.param("id");
-  const validated = validateData({ id, ...body }, updateRoleSchema);
+  const validated = validateData(
+    {
+      id,
+      ...(typeof body === "object" && body !== null && !Array.isArray(body)
+        ? body
+        : {}),
+    },
+    updateRoleSchema,
+  );
 
   await updateRole(validated);
 
