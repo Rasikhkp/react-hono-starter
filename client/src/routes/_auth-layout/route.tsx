@@ -1,6 +1,7 @@
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { GalleryVerticalEnd } from "lucide-react";
+import { env } from "@/env";
 import type { User } from "@/features/user/types";
 import { authAtom } from "@/shared/atoms/authAtom";
 import { ThemeToggle } from "@/shared/components/ui/theme-toggle";
@@ -33,7 +34,7 @@ export const Route = createFileRoute("/_auth-layout")({
 });
 
 function RouteComponent() {
-  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+  const googleClientId = env.VITE_GOOGLE_CLIENT_ID;
 
   const layout = (
     <div className="relative flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10 overflow-hidden">

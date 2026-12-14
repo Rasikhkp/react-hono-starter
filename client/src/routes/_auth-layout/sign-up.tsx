@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { env } from "@/env";
 import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
 import { SignUpForm } from "@/features/auth/components/SignUpForm";
 import {
@@ -26,7 +27,7 @@ function RouteComponent() {
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <SignUpForm />
-        {import.meta.env.VITE_GOOGLE_CLIENT_ID ? (
+        {env.VITE_GOOGLE_CLIENT_ID ? (
           <>
             <div className="relative flex items-center gap-2 py-1">
               <Separator className="flex-1" />

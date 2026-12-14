@@ -1,5 +1,6 @@
 import { Upload, X } from "lucide-react";
 import { useEffect, useId, useState } from "react";
+import { env } from "@/env";
 import { useFieldContext } from "@/shared/lib/form";
 import { Field, FieldError, FieldLabel } from "../ui/field";
 
@@ -52,10 +53,7 @@ export const ImageUploadField = ({
       {hasImage ? (
         <div className="group relative overflow-hidden rounded-lg border bg-background">
           <img
-            src={
-              objectUrl ??
-              `${import.meta.env.VITE_BACKEND_URL}${imagePath ?? ""}`
-            }
+            src={objectUrl ?? `${env.VITE_BACKEND_URL}${imagePath ?? ""}`}
             alt="Preview"
             className="h-32 w-full object-contain"
           />

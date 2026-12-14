@@ -1,5 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useAtom } from "jotai";
+import { env } from "@/env";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -45,9 +46,7 @@ export function UserMenu() {
     }
   };
 
-  const avatarUrl = auth?.avatar
-    ? `${import.meta.env.VITE_BACKEND_URL}${auth.avatar}`
-    : "";
+  const avatarUrl = auth?.avatar ? `${env.VITE_BACKEND_URL}${auth.avatar}` : "";
 
   return (
     <DropdownMenu>

@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { env } from "@/env";
 import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
 import { SignInForm } from "@/features/auth/components/SignInForm";
 import { ZitadelSignInButton } from "@/features/auth/components/ZitadelSignInButton";
@@ -32,8 +33,7 @@ function RouteComponent() {
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <SignInForm />
-        {import.meta.env.VITE_GOOGLE_CLIENT_ID ||
-        import.meta.env.VITE_ZITADEL_CLIENT_ID ? (
+        {env.VITE_GOOGLE_CLIENT_ID || env.VITE_ZITADEL_CLIENT_ID ? (
           <>
             <div className="relative flex items-center gap-2 py-1">
               <Separator className="flex-1" />
@@ -41,13 +41,11 @@ function RouteComponent() {
               <Separator className="flex-1" />
             </div>
             <div className="space-y-2">
-              {import.meta.env.VITE_GOOGLE_CLIENT_ID ? (
+              {env.VITE_GOOGLE_CLIENT_ID ? (
                 <GoogleSignInButton redirectTo={redirect ?? "/admin"} />
               ) : null}
 
-              {import.meta.env.VITE_ZITADEL_CLIENT_ID ? (
-                <ZitadelSignInButton />
-              ) : null}
+              {env.VITE_ZITADEL_CLIENT_ID ? <ZitadelSignInButton /> : null}
             </div>
           </>
         ) : null}

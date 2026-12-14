@@ -49,3 +49,11 @@ export const env = arkenv({
 ## Follow-up
 
 - Update `client/AGENTS.md` env instructions (still references vite.config `Env` schema).
+
+## Completion notes (2026-12-14)
+
+- Installed `@arkenv/core@1.0.0-rc.4`, `@arkenv/vite-plugin@1.0.0-rc.5` (dev), `arkenv@1.0.0-rc.3` (dev CLI), `arktype@2.2.10`; removed runtime `arkenv@0.12.3` and `@arkenv/vite-plugin@0.1.6`.
+- Added `client/src/env.ts`; `vite.config.ts` uses `arkenvPlugin()` only (no schema in config).
+- Replaced all `import.meta.env.VITE_*` with `env` from `@/env`; removed `ImportMetaEnvAugmented` from `vite-env.d.ts`.
+- Plugin order: `tanstackRouter` → `arkenvPlugin` → `viteReact`.
+- Verified: `bun run build`, `bun run check`, `bun run test` (24 tests), dev server boots.

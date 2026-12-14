@@ -89,7 +89,7 @@ src/
 
 ## API calls
 
-1. Prefer the shared **`ky` instance**: `api` from `@/shared/lib/api` (base URL `/api/` under `import.meta.env.VITE_BACKEND_URL`).
+1. Prefer the shared **`ky` instance**: `api` from `@/shared/lib/api` (base URL `/api/` under `env.VITE_BACKEND_URL` from `@/env`).
 2. Always pass **`credentials: "include"`** for routes that rely on HTTP-only auth cookies (`/me`, logout, mutate user routes, etc.).
 3. **`api` hook behavior**: On `UNAUTHORIZED` responses, ky attempts **`POST …/auth/refresh`** once and retries — new cookie-authenticated endpoints should return the same `{ data, error }` shape when using this client.
 
@@ -244,7 +244,7 @@ import { DataTable } from "@/shared/components/data-table/DataTable";
 1. If it needs screens: add route(s) under `src/routes/` using TanStack Router file conventions (`createFileRoute`).
 2. UI + logic live under **`src/features/<feature>/`**; reuse **`shared/components`** and **`shared/lib`** before adding primitives.
 3. Data fetching: TanStack Query where caching/loading/error states matter; keep **`credentials: "include"`** for cookie-backed APIs.
-4. Env: add typed keys to **`vite.config.ts`** **`Env`** arktype schema and consume via **`import.meta.env`**.
+4. Env: add typed keys to **`src/env.ts`** (ArkEnv + `@arkenv/vite-plugin`) and consume via **`import { env } from "@/env"`** — do not read **`import.meta.env`** for app config.
 
 ## Tooling
 

@@ -1,4 +1,5 @@
 import ky from "ky";
+import { env } from "@/env";
 import { authAtom } from "@/shared/atoms/authAtom";
 import { store } from "@/shared/lib/store";
 import { safeFetch } from "./safeFetch";
@@ -25,7 +26,7 @@ async function refreshSession() {
   if (!refreshPromise) {
     refreshPromise = safeFetch(
       ky
-        .post(`${import.meta.env.VITE_BACKEND_URL}/api/auth/refresh`, {
+        .post(`${env.VITE_BACKEND_URL}/api/auth/refresh`, {
           credentials: "include",
         })
         .json(),
@@ -48,7 +49,7 @@ function clearSessionAndRedirect() {
 }
 
 export const api = ky.create({
-  baseUrl: `${import.meta.env.VITE_BACKEND_URL}/api/`,
+  baseUrl: `${env.VITE_BACKEND_URL}/api/`,
   hooks: {
     afterResponse: [
       async ({ response, retryCount, request }) => {
