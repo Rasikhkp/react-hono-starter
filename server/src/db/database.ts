@@ -10,6 +10,8 @@ const dialect = new MysqlDialect({
     user: env.DATABASE_USER,
     password: env.DATABASE_PASSWORD,
     port: env.DATABASE_PORT,
+    // MySQL 8 + mysql2 3.26+: required on the Compose network without TLS.
+    allowPublicKeyRetrieval: env.DATABASE_HOST === 'mysql',
   }) as unknown as MysqlPool
 })
 
