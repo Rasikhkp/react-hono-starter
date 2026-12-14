@@ -16,8 +16,8 @@ export default defineConfig(({ mode }) => {
       devtools(),
       tailwindcss(),
       tanstackRouter({ target: "react", autoCodeSplitting: true }),
-      arkenvPlugin(),
       viteReact(),
+      arkenvPlugin(),
     ],
   };
 });
