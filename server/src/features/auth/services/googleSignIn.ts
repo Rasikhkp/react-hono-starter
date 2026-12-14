@@ -6,6 +6,18 @@ import { AppError, ERROR_TYPES } from "@/lib/error";
 import { createAuthSession } from "./createAuthSession";
 
 export const signInWithGoogle = async (code: string) => {
+  if (
+    !env.GOOGLE_CLIENT_ID ||
+    !env.GOOGLE_CLIENT_SECRET ||
+    !env.GOOGLE_REDIRECT_URI
+  ) {
+    throw new AppError(
+      ERROR_TYPES.VALIDATION_ERROR,
+      "Google sign-in is not configured on this server",
+      503,
+    );
+  }
+
   const oauth2Client = new OAuth2Client({
     clientId: env.GOOGLE_CLIENT_ID,
     clientSecret: env.GOOGLE_CLIENT_SECRET,
