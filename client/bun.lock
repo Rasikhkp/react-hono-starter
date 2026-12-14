@@ -19,7 +19,7 @@
         "@tanstack/react-router": "^1.169.2",
         "@tanstack/react-router-devtools": "^1.166.13",
         "@tanstack/react-table": "^9.2.4",
-        "arktype": "2.2.10",
+        "arktype": "^2",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "date-fns": "^4.4.0",

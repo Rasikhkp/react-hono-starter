@@ -16,3 +16,11 @@ Bump `arktype` to latest **2.x** on client + server. This is the **maximum** Ark
 ## Success criteria
 
 - No schema code changes required OR minimal fixes only.
+
+## Completion (2026-12-14)
+
+- Resolved: **arktype@2.2.10** (latest 2.x on npm; 3.0.6 is current major — not installed).
+- `server/package.json` and `client/package.json`: `"arktype": "^2"`.
+- No schema or application code changes.
+- `server`: `bun run typecheck` — pass.
+- `client`: `bun run build` — pass; `bun run test` (vitest) — 24/24 pass.
