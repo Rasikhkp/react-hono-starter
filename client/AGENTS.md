@@ -87,6 +87,15 @@ src/
 - Alias: `#/*` maps to `./src/*` (**package.json** `imports`).
 - **`@/*`** also maps to `./src/*` in **tsconfig** — both appear in the codebase; follow the style of the file you are editing.
 
+## Environment
+
+- **Schema:** `src/env.ts` uses **`@arkenv/core`** (`arkenv({ … })`). Add new `VITE_*` keys there first.
+- **Vite:** `vite.config.ts` registers **`arkenvPlugin()`** from `@arkenv/vite-plugin` only — there is **no** Env schema or `arkenv()` call in `vite.config.ts`.
+- **Usage:** `import { env } from "@/env"` (or `#/env`) and read `env.VITE_*`. Do **not** use `import.meta.env` for application config.
+- **Local files:** copy `client/.env.example` → `.env`. For Docker builds, copy `.env.docker.example` → `.env.docker` and use `bun run docker:up` (see root `README.md`).
+- **Dev port:** optional `PORT` in `.env` (example uses **3001**); Vite falls back to **3000** when unset (`vite.config.ts` `server.port`).
+- **Validation deps:** stay on **`arktype@^2`** with ArkEnv v1 — do not bump to ArkType 3 while `@arkenv/vite-plugin` peers `arktype ^2`.
+
 ## API calls
 
 1. Prefer the shared **`ky` instance**: `api` from `@/shared/lib/api` (base URL `/api/` under `env.VITE_BACKEND_URL` from `@/env`).

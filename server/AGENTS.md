@@ -64,14 +64,14 @@ Do not open, launch, or automate any browser, even if browser tools are availabl
 
 # Server (`server/`) — agent guide
 
-Bun + Hono API. Prefer matching existing feature layout and patterns below when adding endpoints or business logic.
+Bun + **Hono 5** API (`hono@5`). Runtime uses Bun’s default export from `src/index.ts` (`port: env.PORT`, `fetch: app.fetch`). **`@hono/bun`** supplies Bun-specific helpers (e.g. `serveStatic` for `/uploads`). Prefer matching existing feature layout and patterns below when adding endpoints or business logic.
 
 ## Layout
 
 ```
 src/
   index.ts              # App mount: CORS (env.CORS_ORIGIN), public/protected routers, `/api` prefix
-  config/env.ts         # arkenv — all required env vars (add new vars here first)
+  config/env.ts         # @arkenv/core — validated env (add new vars here first)
   db/
     database.ts         # Kysely instance
     schema.ts           # codegen output — do not hand-edit for new columns; migrate + codegen
@@ -101,7 +101,8 @@ Success uses `data`; errors use `error` plus appropriate HTTP status. `AppError`
 ## Authentication
 
 - **Google Sign-In**: `GOOGLE_REDIRECT_URI` in `server/.env` must be the SPA origin string that matches GIS popup behavior and **Authorized redirect URIs** in Google Cloud Console (`localhost` vs `127.0.0.1` must stay consistent). Restart the dev server after changing `server/.env`.
-- **CORS**: `CORS_ORIGIN` in `server/.env` must be the exact browser origin of the SPA (scheme + host + port), e.g. `http://localhost:3000`, so credentialed cookie requests from the client are allowed. If the SPA runs on another deployment, set **`CORS_ORIGIN`** to that public origin (including with **`Docker Compose`**: **`compose.yml`** and **`.env.docker.example`** in this directory).
+- **CORS**: `CORS_ORIGIN` in `server/.env` must be the exact browser origin of the SPA (scheme + host + port), e.g. `http://localhost:3001`, so credentialed cookie requests from the client are allowed. If the SPA runs on another deployment, set **`CORS_ORIGIN`** to that public origin (including with **`Docker Compose`**: copy **`.env.docker.example`** → **`.env.docker`**, then **`compose.yml`** / `bun run docker:up`).
+- **Optional OAuth env** (in `src/config/env.ts`, defaults to empty = disabled): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`; `ZITADEL_CLIENT_ID`, `ZITADEL_REDIRECT_URI`, `ZITADEL_URL`. Matching `VITE_*` IDs on the client when a provider is enabled — see `.env.example` comments.
 - **Self-service profile**: `PATCH /api/me` updates **`name`** and **`email`** for the authenticated user only; **`oldPassword`** + **`newPassword`** together rotate the password (first password still uses `POST /api/auth/set-password`). Changing **`email`** sets **`isEmailVerified`** to **`0`** until email verification exists; duplicate emails return **`409`**.
 - **Cookies**: login, register, and Google sign-in set `access_token` (`path=/`, 15 minutes) and `refresh_token` (`path=/api/auth`, 7 days) through `setAuthCookies`. Logout and password change denylist access tokens so they stop working before expiry; deactivating a user does the same.
 - **Protected handlers**: rely on `c.get("user")` after middleware — do not duplicate JWT parsing in controllers unless there is a special case.
@@ -118,8 +119,15 @@ For feature list views that need server-side pagination, sorting, and filtering:
 
 ## Validation
 
-1. Define an arktype schema in `features/<feature>/schemas/` (see `features/auth/schemas` or `features/user/schemas`).
-2. In controllers: `validateData(await c.req.json(), mySchema)` (or equivalent for params).
+1. Define an **arktype 2.x** schema in `features/<feature>/schemas/` (see `features/auth/schemas` or `features/user/schemas`). Keep **`arktype@^2`** while using ArkEnv — do not upgrade to ArkType 3 until `@arkenv/core` peers allow it.
+2. In controllers, parse JSON with Hono 5’s generic, then validate:
+
+```ts
+const body = await c.req.json<unknown>();
+const validated = validateData(body, mySchema);
+```
+
+(Use the same pattern for params when accepting structured input.)
 3. `validateData` throws `AppError` with `ERROR_TYPES.VALIDATION_ERROR` — do not duplicate that branching.
 
 ## Data access
@@ -144,7 +152,7 @@ For feature list views that need server-side pagination, sorting, and filtering:
 7. If the feature needs a paginated list view:
    - Server: use `buildListQuery` from `@/lib/listQuery` in the service.
    - Client: use `ServerDataTable` with TanStack Router `search` params.
-8. Update `openapi.json` if API docs must stay accurate (Scalar serves it at `/doc`).
+8. Update `openapi.json` if API docs must stay accurate (Scalar serves it at `/docs`).
 
 ## Imports
 
