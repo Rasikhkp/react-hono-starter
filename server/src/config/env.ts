@@ -1,4 +1,4 @@
-import arkenv from 'arkenv';
+import arkenv from "@arkenv/core";
 
 export const env = arkenv({
   JWT_SECRET: "string",
@@ -9,7 +9,7 @@ export const env = arkenv({
   DATABASE_NAME: "string",
   DATABASE_PORT: "number",
   ENV: "string",
-  PORT: "number",
+  PORT: "number.port = 4001",
   CORS_ORIGIN: "string",
   COOKIE_PREFIX: "string = ''",
   GOOGLE_CLIENT_ID: "string",

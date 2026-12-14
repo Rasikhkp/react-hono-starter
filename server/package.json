@@ -15,10 +15,10 @@
     "db:seed": "bun run ./src/db/seeders/index.ts"
   },
   "dependencies": {
+    "@arkenv/core": "1.0.0-rc.4",
     "@scalar/hono-api-reference": "^0.12.0",
     "argon2": "^0.45.1",
-    "arkenv": "^0.12.3",
-    "arktype": "^2.2.3",
+    "arktype": "2.2.10",
     "date-fns": "^4.4.0",
     "google-auth-library": "^11.0.2",
     "hono": "^4.13.7",
@@ -30,6 +30,7 @@
   "devDependencies": {
     "@types/bun": "^1.4.1",
     "@types/node": "^26.4.1",
+    "arkenv": "^1.0.0-rc.3",
     "kysely-codegen": "^0.20.0",
     "typescript": "^7.0.2"
   }

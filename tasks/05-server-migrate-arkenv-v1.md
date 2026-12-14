@@ -33,3 +33,9 @@ Move server env validation to ArkEnv v1 (`@arkenv/core`).
 ## Rollback
 
 Restore `package.json` + `env.ts` from git.
+
+## Completion notes (Task 05)
+
+- `@arkenv/core@1.0.0-rc.4`, `arktype@2.2.10`; `arkenv@1.0.0-rc.3` devDependency (CLI).
+- `env.ts`: `@arkenv/core`; `PORT: "number.port = 4001"` (matches `.env.example`).
+- `bun run typecheck` OK; env import + dev boot OK (`PORT=40199` when 4001 in use).
